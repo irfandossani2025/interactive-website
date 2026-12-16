@@ -23,27 +23,38 @@ target="$webroot/studio-walkthrough"
 [ -s "$source_dir/studio-camera.js" ]
 [ -s "$source_dir/assets/vendor/three.module.min.js" ]
 
-exec 9>"$webroot/.studio-publish.lock"
-flock -n 9
-release=$(mktemp -d "$webroot/.studio-release.XXXXXXXX")
-link="$release.link"
+lock="$webroot/.studio-publish"
+mkdir "$lock" || { echo 'Another studio publication is in progress' >&2; exit 1; }
+release=
+link=
 backup=
+preview_index=
 published=0
 cleanup() {
   if [ "$published" -eq 0 ]; then
     if [ -n "$backup" ] && [ -d "$backup" ] && [ ! -e "$target" ]; then
       mv -T "$backup" "$target"
     fi
-    rm -f -- "$link"
-    rm -rf -- "$release"
+    if [ -n "$link" ]; then rm -f -- "$link"; fi
+    if [ -n "$release" ]; then rm -rf -- "$release"; fi
   fi
+  if [ -n "$preview_index" ]; then rm -f -- "$preview_index"; fi
+  rmdir "$lock"
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
+release=$(mktemp -d "$webroot/.studio-release.XXXXXXXX")
+link="$release.link"
 cp -a "$source_dir/." "$release/"
 chmod 755 "$release"
 ln -s "${release##*/}" "$link"
+
+if [ "$site" = preview ]; then
+  preview_index="$release.preview.html"
+  sed 's|<link rel="canonical" href="https://irfandossani.com/">|<meta name="robots" content="noindex, nofollow">|' "$release/index.html" > "$preview_index"
+  chmod 644 "$preview_index"
+fi
 
 if [ -e "$target" ] && [ ! -L "$target" ]; then
   backup="$release.previous"
@@ -51,4 +62,5 @@ if [ -e "$target" ] && [ ! -L "$target" ]; then
 fi
 mv -Tf "$link" "$target"
 published=1
+if [ -n "$preview_index" ]; then mv -Tf "$preview_index" "$webroot/index.html"; fi
 echo "Published studio $site"
