@@ -12,15 +12,22 @@ php -S 127.0.0.1:8765
 
 Open [the local studio walkthrough](http://127.0.0.1:8765/studio-walkthrough/). The JavaScript, textures, and fonts are included in the repository.
 
-## Update Plesk
+## Preview and production
 
-Deploy `studio-walkthrough/` to `httpdocs/public/studio-walkthrough/` in the `irfandossani.com` subscription. GitHub pushes and Plesk uploads are separate steps.
+Push updates to `main`. The GitHub push webhook tells Plesk to pull and publish that branch at [the studio preview](https://studio-preview.irfandossani.com/). Check the preview repository's deployed commit in Plesk before reviewing the site.
 
-Plesk serves the studio at the domain root through this rule in the existing `httpdocs/public/.htaccess` file, after `RewriteEngine On` and before the Laravel front controller rules.
+### Release the approved commit
 
-```apache
-RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
-RewriteRule ^$ studio-walkthrough/index.html [L]
+Advance `production` to the exact commit reviewed on preview. Use the full approved commit SHA so a newer push to `main` cannot be included by accident.
+
+```sh
+git fetch origin main production
+git merge-base --is-ancestor APPROVED_SHA origin/main
+git push origin APPROVED_SHA:refs/heads/production
 ```
 
-Keep the Laravel routing rules in that file. After uploading an update, check the domain root and the existing project pages.
+In Plesk, open **irfandossani.com → Git → interactive-website-production.git**. Choose **Pull now**, confirm the commit shown on the `production` branch, then choose **Deploy now**. Production uses manual deployment. The existing Laravel repository is a separate entry.
+
+The publication script copies the checked-out studio subtree into a release directory and switches the `studio-walkthrough` path after the copy completes. The production checkout is outside the public directory. The existing homepage rewrite and Laravel routes live in `httpdocs/public/.htaccess`.
+
+After deployment, check the [live walkthrough](https://irfandossani.com/) and an existing [Laravel project page](https://irfandossani.com/projects/arabian-dreams-tours).
