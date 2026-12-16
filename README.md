@@ -4,13 +4,15 @@ This repository contains the static walkthrough served at [irfandossani.com](htt
 
 ## Run locally
 
-From the repository root, start a static server.
+From the repository root, create a temporary document root with the same directory layout as Plesk.
 
 ```sh
-php -S 127.0.0.1:8765
+preview_root=$(mktemp -d)
+ln -s "$PWD" "$preview_root/studio-deployment"
+php -S 127.0.0.1:8765 -t "$preview_root"
 ```
 
-Open [the local studio walkthrough](http://127.0.0.1:8765/studio-walkthrough/). The JavaScript, textures, and fonts are included in the repository.
+Open [the local studio walkthrough](http://127.0.0.1:8765/studio-deployment/studio-walkthrough/). The JavaScript, textures, and fonts are included in the repository.
 
 ## Preview and production
 
@@ -28,6 +30,6 @@ git merge-base --is-ancestor APPROVED_SHA origin/main &&
 
 In Plesk, open **irfandossani.com → Git → interactive-website-production.git**. Choose **Pull now**, confirm the commit shown on the `production` branch, then choose **Deploy now**. Production uses manual deployment. The existing Laravel repository is a separate entry.
 
-The publication script copies the checked-out studio subtree into a release directory and switches the `studio-walkthrough` path after the copy completes. The production checkout is outside the public directory. The existing homepage rewrite and Laravel routes live in `httpdocs/public/.htaccess`.
+Each Plesk Git entry deploys into its own `studio-deployment/` subdirectory. The domain-level Apache rules serve the deployed walkthrough at the homepage. Production falls back to the initial release until the manual Git deployment supplies a new build. The original Laravel routing rules are in `httpdocs/public/.htaccess`.
 
 After deployment, check the [live walkthrough](https://irfandossani.com/) and an existing [Laravel project page](https://irfandossani.com/projects/arabian-dreams-tours).
