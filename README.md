@@ -22,8 +22,8 @@ Advance `production` to the exact commit reviewed on preview. Use the full appro
 
 ```sh
 git fetch origin main production
-git merge-base --is-ancestor APPROVED_SHA origin/main
-git push origin APPROVED_SHA:refs/heads/production
+git merge-base --is-ancestor APPROVED_SHA origin/main &&
+  git push origin APPROVED_SHA:refs/heads/production
 ```
 
 In Plesk, open **irfandossani.com → Git → interactive-website-production.git**. Choose **Pull now**, confirm the commit shown on the `production` branch, then choose **Deploy now**. Production uses manual deployment. The existing Laravel repository is a separate entry.
