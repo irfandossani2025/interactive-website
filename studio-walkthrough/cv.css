@@ -22,8 +22,23 @@
 
 .cv-role { margin: 1.2rem 0 0; font-size: clamp(1.2rem, 2.6vw, 1.9rem); }
 .cv-summary { max-width: 43rem; margin: 1.15rem 0 0; color: #4f483c; line-height: 1.7; }
-.cv-contact { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin-top: 1.45rem; }
+.cv-contact { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.5rem; margin-top: 1.45rem; }
 .cv-contact a, .cv-footer a { color: #5e4230; text-underline-offset: .24em; }
+.cv-contact .cv-download {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .55rem 1rem;
+  border-radius: .35rem;
+  background: #24231e;
+  color: #fff7e9;
+  font-weight: 650;
+  text-decoration: none;
+}
+.cv-contact .cv-download span { font-size: .82em; font-weight: 400; }
+.cv-contact .cv-download:hover { background: #5e4230; }
+.cv-contact .cv-download:focus-visible { outline: 2px solid #5e4230; outline-offset: 3px; }
 .cv-layout {
   display: grid;
   grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
@@ -56,7 +71,7 @@
 
 @media print {
   .cv-page { background: white; color: black; font-size: 10pt; }
-  .cv-page .topbar, .cv-footer { display: none; }
+  .cv-page .topbar, .cv-contact .cv-download, .cv-footer { display: none; }
   .cv-content { width: 100%; }
   .cv-intro { padding: 0 0 1.4rem; }
   .cv-intro h1 { font-size: 44pt; }
