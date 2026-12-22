@@ -175,8 +175,17 @@ body:has(dialog[open]) { overflow: hidden; }
 
 .career { --scene: url("assets/scene-career.webp"); }
 .has-camera .career.is-globe-pointed { cursor: pointer; }
-.career-tap-hint { display: none; }
-.has-camera .career-tap-hint { display: inline; }
+.career-hint {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: .7rem;
+  color: var(--gold);
+  font-size: .86rem;
+  text-underline-offset: .22em;
+}
+.career-tap-label, .has-camera .career-fallback-label { display: none; }
+.has-camera .career-tap-label { display: inline; }
 
 dialog.globe-dialog {
   display: none;
