@@ -105,6 +105,7 @@ main { position: relative; }
 }
 .button:hover { background: #eac59d; border-color: #eac59d; }
 .chapter-inner > .button, .actions { margin-top: 1.45rem; }
+.actions { flex-wrap: wrap; }
 .next {
   position: absolute;
   bottom: max(1.4rem, 5svh);
@@ -164,4 +165,10 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+
+@media (max-width: 390px) {
+  .topbar { padding-inline: 1rem; }
+  .topbar nav { gap: .85rem; }
+  .topbar nav a { font-size: .8rem; }
 }

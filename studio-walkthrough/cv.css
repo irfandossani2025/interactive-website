@@ -1,0 +1,65 @@
+.cv-page {
+  background: var(--paper);
+  color: #24231e;
+  color-scheme: light;
+}
+
+.cv-page .topbar {
+  position: static;
+  background: var(--dark);
+  color: var(--paper);
+}
+
+.cv-page .topbar [aria-current="page"] { text-decoration: underline; }
+.cv-content { width: min(100% - 2 * var(--gutter), 71rem); margin-inline: auto; }
+.cv-intro { max-width: 53rem; padding-block: clamp(3.25rem, 8vw, 7rem) clamp(2.5rem, 5vw, 4.5rem); }
+.cv-intro .eyebrow { color: #71533e; }
+.cv-intro h1 {
+  margin: 0;
+  font: 400 clamp(3.6rem, 9vw, 8rem)/.91 var(--display);
+  letter-spacing: -.026em;
+}
+
+.cv-role { margin: 1.2rem 0 0; font-size: clamp(1.2rem, 2.6vw, 1.9rem); }
+.cv-summary { max-width: 43rem; margin: 1.15rem 0 0; color: #4f483c; line-height: 1.7; }
+.cv-contact { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin-top: 1.45rem; }
+.cv-contact a, .cv-footer a { color: #5e4230; text-underline-offset: .24em; }
+.cv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 6rem);
+  border-top: 1px solid #cbbba4;
+  padding-top: 2.5rem;
+}
+
+.cv-layout h2 { margin: 0 0 1.45rem; font: 400 clamp(2.3rem, 4vw, 3.4rem)/.95 var(--display); }
+.cv-timeline { list-style: none; margin: 0; padding: 0; }
+.cv-timeline > li { border-top: 1px solid #cbbba4; padding-block: 1.45rem; }
+.cv-timeline h3 { margin: 0; font: 400 clamp(1.65rem, 3vw, 2.35rem)/1.03 var(--display); }
+.cv-date { margin: 0 0 .55rem; color: #71533e; font: 600 .75rem/1.4 ui-monospace, monospace; }
+.cv-employer { margin: .45rem 0 .85rem; font-weight: 600; }
+.cv-timeline ul { padding-left: 1.12rem; color: #4f483c; line-height: 1.6; }
+.cv-timeline ul li + li { margin-top: .37rem; }
+.cv-sidebar > section { border-top: 1px solid #cbbba4; padding-block: 1.45rem; }
+.cv-sidebar > section:first-child { border-top: 0; padding-top: 0; }
+.cv-sidebar h2 { margin-bottom: .95rem; font-size: clamp(2rem, 3vw, 2.6rem); }
+.cv-skills { list-style: none; padding: 0; margin: 0; }
+.cv-skills li + li { margin-top: .42rem; }
+.cv-sidebar p { margin: .35rem 0 0; }
+.cv-degree { font-weight: 600; }
+.cv-footer { border-top: 1px solid #cbbba4; padding-block: 1.6rem 2.6rem; }
+
+@media (max-width: 720px) {
+  .cv-layout { grid-template-columns: 1fr; gap: 1.4rem; }
+  .cv-sidebar { border-top: 1px solid #cbbba4; padding-top: 1.8rem; }
+}
+
+@media print {
+  .cv-page { background: white; color: black; font-size: 10pt; }
+  .cv-page .topbar, .cv-footer { display: none; }
+  .cv-content { width: 100%; }
+  .cv-intro { padding: 0 0 1.4rem; }
+  .cv-intro h1 { font-size: 44pt; }
+  .cv-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.4rem; padding-top: 1.2rem; }
+  .cv-timeline > li, .cv-sidebar > section { break-inside: avoid; }
+}
