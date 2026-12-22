@@ -1,15 +1,55 @@
 const root = document.documentElement;
 const progressBar = document.querySelector('.progress');
 const dialog = document.querySelector('#case-dialog');
+const careerStop = document.querySelector('.career');
+const globeLink = careerStop.querySelector('.globe-link');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let activeCamera;
 let cameraRequest = 0;
 let opener;
 let caseScrollPosition = 0;
+let globePress;
+const tapTolerance = 9;
+
+function pointsAtGlobe(event) {
+  return event.target === careerStop && activeCamera?.hitsCareerGlobe(event.clientX, event.clientY);
+}
+
+function staysWithinTap(event) {
+  return globePress && Math.hypot(event.clientX - globePress.x, event.clientY - globePress.y) <= tapTolerance;
+}
+
+function clearGlobePointer() {
+  globePress = undefined;
+  careerStop.classList.remove('is-globe-pointed');
+}
+
+careerStop.addEventListener('pointerdown', (event) => {
+  globePress = undefined;
+  if (event.isPrimary && event.button === 0 && pointsAtGlobe(event)) {
+    globePress = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  }
+});
+careerStop.addEventListener('pointermove', (event) => {
+  if (globePress?.pointerId === event.pointerId && !staysWithinTap(event)) globePress = undefined;
+  if (event.pointerType === 'mouse') careerStop.classList.toggle('is-globe-pointed', Boolean(pointsAtGlobe(event)));
+});
+careerStop.addEventListener('pointercancel', clearGlobePointer);
+careerStop.addEventListener('pointerleave', (event) => {
+  if (event.pointerType === 'mouse') clearGlobePointer();
+});
+addEventListener('scroll', clearGlobePointer, { passive: true });
 
 document.addEventListener('click', (event) => {
-  const link = event.target.closest('.case-link, .globe-link');
-  if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const tappedGlobe = event.detail > 0 && staysWithinTap(event) && pointsAtGlobe(event);
+  clearGlobePointer();
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = tappedGlobe ? globeLink : event.target.closest('.case-link, .globe-link');
+  if (!link) return;
+  if (tappedGlobe && typeof dialog.showModal !== 'function') {
+    location.assign(globeLink.href);
+    return;
+  }
   const isGlobe = link.classList.contains('globe-link');
   const panel = isGlobe ? document.querySelector('#studio-globe-panel').content : document.querySelector(link.hash);
   if (!panel || typeof dialog.showModal !== 'function') return;

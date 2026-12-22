@@ -2,8 +2,8 @@ import {
   ACESFilmicToneMapping, BoxGeometry, CanvasTexture, CatmullRomCurve3, Color,
   CylinderGeometry, DirectionalLight, DoubleSide, FogExp2, Group, HemisphereLight,
   InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
-  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, RepeatWrapping,
-  Scene, SphereGeometry, SpotLight, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, RepeatWrapping,
+  Scene, Sphere, SphereGeometry, SpotLight, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2,
   Vector3, WebGLRenderer,
 } from './assets/vendor/three.module.min.js';
 import { Reflector } from './assets/vendor/Reflector.js';
@@ -19,6 +19,8 @@ export function createStudioCamera(canvas, chapters) {
   const geometry = new BoxGeometry();
   const boxGeometries = new Map();
   const spotlights = [];
+  const globeRay = new Raycaster();
+  const globePointer = new Vector2();
   const positions = new CatmullRomCurve3([
     vec(-0.65, 1.64, 10.5), vec(-1.35, 1.66, -1.7), vec(-0.97, 1.67, -11.8),
     vec(-1.25, 1.64, -21.8), vec(-1.05, 1.67, -32.05), vec(-0.86, 1.67, -42.2),
@@ -197,8 +199,11 @@ export function createStudioCamera(canvas, chapters) {
   for (const z of [-7.8, -17.8, -27.8, -37.8]) portal(z);
   // Offset the exhibition walls so the next display comes into view as the
   // camera rounds the end of the wall, without narrowing the walking path.
-  for (const z of [-10.32, -20.32, -30.32, -40.32]) {
-    box(4.72, 4.43, 0.32, 3.01, 2.21, z, plaster);
+  const globeEntryZ = -30.32;
+  let globeEntry;
+  for (const z of [-10.32, -20.32, globeEntryZ, -40.32]) {
+    const wall = box(4.72, 4.43, 0.32, 3.01, 2.21, z, plaster);
+    if (z === globeEntryZ) globeEntry = wall;
     box(0.075, 4.43, 0.36, 0.62, 2.21, z, wood);
     box(4.62, 0.078, 0.037, 3.03, 0.06, z + 0.174, bronze);
   }
@@ -307,6 +312,8 @@ export function createStudioCamera(canvas, chapters) {
   worldGlobe.castShadow = true;
   worldGlobe.receiveShadow = true;
   scene.add(worldGlobe);
+  const globeBounds = new Sphere(worldGlobe.position, worldGlobe.geometry.parameters.radius);
+  const globeHit = new Vector3();
   const meridian = new Mesh(new TorusGeometry(1.025, 0.031, 10, 64), bronze);
   meridian.position.copy(worldGlobe.position);
   meridian.rotation.set(0.19, -0.48, -0.32);
@@ -421,7 +428,24 @@ export function createStudioCamera(canvas, chapters) {
   draw();
   classList.add('has-camera');
 
-  return { dispose() {
+  function hitsCareerGlobe(x, y) {
+    if (disposed || !classList.contains('has-camera')) return false;
+
+    const bounds = canvas.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return false;
+    globePointer.set(2 * (x - bounds.left) / bounds.width - 1, 1 - 2 * (y - bounds.top) / bounds.height);
+    globeRay.setFromCamera(globePointer, camera);
+    if (!globeRay.ray.intersectSphere(globeBounds, globeHit)) return false;
+
+    // The gallery wall can hide the exhibit as the camera approaches it.
+    if (camera.position.z > globeEntryZ) {
+      const [wallHit] = globeRay.intersectObject(globeEntry, false);
+      if (wallHit && wallHit.distance < camera.position.distanceTo(globeHit)) return false;
+    }
+    return true;
+  }
+
+  return { hitsCareerGlobe, dispose() {
     disposed = true;
     fallback();
     cancelAnimationFrame(scheduled);
