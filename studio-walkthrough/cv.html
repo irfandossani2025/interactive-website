@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="cv.css">
   <script src="cv.js" defer></script>
+  <script type="module" src="cv-globe.js"></script>
 </head>
 <body class="cv-page">
   <header class="topbar">
@@ -21,14 +22,42 @@
   </header>
   <main class="cv-content">
     <section class="cv-intro" aria-labelledby="cv-title">
-      <p class="eyebrow">Curriculum vitae · Muscat, Oman</p>
-      <h1 id="cv-title">Irfan Shiraj Dossani</h1>
-      <p class="cv-role">Marketing &amp; Branding Consultant</p>
-      <p class="cv-summary">I bring 12+ years of international experience in marketing, digital media, financial services and customer support. My work spans branding strategy, digital marketing, website development and emerging AI technologies. I help businesses grow through strategic marketing, digital transformation and technology across Oman, the UAE, India, Canada, Africa and the United States.</p>
-      <div class="cv-contact">
-        <a class="cv-explore" href="#experience">Explore my career <span aria-hidden="true">↓</span></a>
-        <a class="cv-download" href="assets/Irfan-Shiraj-Dossani-CV.pdf" download>Download CV <span>(PDF)</span></a>
+      <div class="cv-profile">
+        <p class="eyebrow">Curriculum vitae · Muscat, Oman</p>
+        <h1 id="cv-title">Irfan Shiraj Dossani</h1>
+        <p class="cv-role">Marketing &amp; Branding Consultant</p>
+        <p class="cv-summary">I bring 12+ years of international experience in marketing, digital media, financial services and customer support. My work spans branding strategy, digital marketing, website development and emerging AI technologies. I help businesses grow through strategic marketing, digital transformation and technology across Oman, the UAE, India, Canada, Africa and the United States.</p>
+        <div class="cv-contact">
+          <a class="cv-explore" href="#career-globe">Explore the globe <span aria-hidden="true">↓</span></a>
+          <a class="cv-download" href="assets/Irfan-Shiraj-Dossani-CV.pdf" download>Download CV <span>(PDF)</span></a>
+        </div>
       </div>
+      <section class="cv-atlas" id="career-globe" aria-labelledby="globe-heading">
+        <div class="cv-atlas-heading">
+          <h2 id="globe-heading">Career globe</h2>
+          <p><span class="globe-instructions" hidden>Drag to rotate. Tap a pin or choose a city.</span><span class="globe-fallback">Choose a city to explore my experience there.</span></p>
+        </div>
+        <div class="globe-stage" hidden>
+          <div class="globe-view" tabindex="0" role="group" aria-label="Rotatable globe. Use the arrow keys to turn it.">
+            <canvas aria-hidden="true"></canvas>
+            <div class="globe-pins"></div>
+          </div>
+          <div class="globe-actions">
+            <button type="button" data-turn="-1" aria-label="Turn globe left">←</button>
+            <button type="button" data-turn="0">Reset view</button>
+            <button type="button" data-turn="1" aria-label="Turn globe right">→</button>
+          </div>
+          <a class="globe-credit" href="https://www.naturalearthdata.com/">Map data by Natural Earth</a>
+        </div>
+        <ul class="globe-cities" aria-label="Career locations">
+          <li><a href="#lustrous-glory" data-lat="23.59" data-lon="58.41" data-entries="lustrous-glory"><strong>Muscat</strong><span>Oman</span></a></li>
+          <li><a href="#american-express" data-lat="19.08" data-lon="72.88" data-entries="american-express zenta"><strong>Mumbai</strong><span>India</span></a></li>
+          <li><a href="#creditlink" data-lat="25.20" data-lon="55.27" data-entries="creditlink"><strong>Dubai</strong><span>UAE</span></a></li>
+          <li><a href="#rogers" data-lat="43.65" data-lon="-79.38" data-entries="rogers"><strong>Toronto</strong><span>Canada</span></a></li>
+          <li><a href="#aga-khan-council" data-lat="-4.32" data-lon="15.31" data-entries="aga-khan-council"><strong>Kinshasa</strong><span>DR Congo</span></a></li>
+          <li><a href="#international-bank-of-commerce" data-lat="29.76" data-lon="-95.37" data-entries="international-bank-of-commerce education"><strong>Houston</strong><span>USA</span></a></li>
+        </ul>
+      </section>
     </section>
 
     <nav class="cv-jumps" aria-label="CV sections">
@@ -177,5 +206,13 @@
       </div>
     </footer>
   </main>
+  <dialog class="cv-city-dialog" aria-labelledby="cv-city-name">
+    <form method="dialog">
+      <button type="submit" class="cv-city-close" aria-label="Close city details" autofocus>×</button>
+    </form>
+    <p class="eyebrow" id="cv-city-country"></p>
+    <h2 id="cv-city-name"></h2>
+    <div class="cv-city-details"></div>
+  </dialog>
 </body>
 </html>
