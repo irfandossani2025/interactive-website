@@ -4,6 +4,18 @@ const details = dialog.querySelector('.cv-city-details');
 const cities = [...atlas.querySelectorAll('.globe-cities a')];
 let pointGlobeAt;
 
+if (window.parent !== window && new URLSearchParams(location.search).get('view') === 'globe') {
+  document.documentElement.classList.add('cv-embedded');
+  const credit = atlas.querySelector('.globe-credit');
+  credit.target = '_blank';
+  credit.rel = 'noopener';
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !dialog.open) {
+      window.parent.postMessage('close-studio-globe', location.origin);
+    }
+  });
+}
+
 function openCity(city) {
   if (typeof dialog.showModal !== 'function') return false;
 

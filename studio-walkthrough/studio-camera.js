@@ -3,7 +3,7 @@ import {
   CylinderGeometry, DirectionalLight, DoubleSide, FogExp2, Group, HemisphereLight,
   InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, RepeatWrapping,
-  Scene, SphereGeometry, SpotLight, SRGBColorSpace, TextureLoader, Vector2,
+  Scene, SphereGeometry, SpotLight, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2,
   Vector3, WebGLRenderer,
 } from './assets/vendor/three.module.min.js';
 import { Reflector } from './assets/vendor/Reflector.js';
@@ -21,15 +21,15 @@ export function createStudioCamera(canvas, chapters) {
   const spotlights = [];
   const positions = new CatmullRomCurve3([
     vec(-0.65, 1.64, 10.5), vec(-1.35, 1.66, -1.7), vec(-0.97, 1.67, -11.8),
-    vec(-1.25, 1.64, -21.8), vec(-0.86, 1.67, -32.2),
+    vec(-1.25, 1.64, -21.8), vec(-1.05, 1.67, -32.05), vec(-0.86, 1.67, -42.2),
   ], false, 'catmullrom', 0.5);
   const targets = new CatmullRomCurve3([
     vec(-0.8, 1.72, 1.2), vec(0.62, 1.57, -7.15), vec(1.05, 1.51, -17.3),
-    vec(0.89, 1.58, -27.2), vec(0.73, 1.61, -38.2),
+    vec(0.89, 1.58, -27.2), vec(0.93, 1.67, -37.5), vec(0.73, 1.61, -48.2),
   ], false, 'catmullrom', 0.5);
   const portraitTargets = new CatmullRomCurve3([
     vec(0.35, 1.4, 1.2), vec(2.78, 1.26, -5.94), vec(2.62, 1.02, -15.71),
-    vec(2.69, 1.2, -25.85), vec(2.14, 1.14, -36.21),
+    vec(2.69, 1.2, -25.85), vec(2.45, 1.23, -36.21), vec(2.14, 1.14, -46.21),
   ], false, 'catmullrom', 0.5);
   const eye = new Vector3();
   const target = new Vector3();
@@ -186,40 +186,40 @@ export function createStudioCamera(canvas, chapters) {
   box(8.1, 0.4, 15, 0, -0.22, 9, floor);
   const gravel = surface('#423b30', { map: plasterMaps.map, normalMap: plasterMaps.normalMap, roughness: 1 }, 1.4);
   for (const x of [-6.05, 6.05]) box(4.1, 0.38, 15, x, -0.26, 9, gravel);
-  box(11, 0.32, 49, 0, -0.2, -21.5, floor);
-  box(10.9, 0.3, 49, 0, 4.6, -21.5, wood);
-  box(0.35, 4.6, 47, -5.4, 2.3, -20.7, plaster);
-  box(0.35, 4.6, 47, 5.4, 2.3, -20.7, palePlaster);
+  box(11, 0.32, 59, 0, -0.2, -26.5, floor);
+  box(10.9, 0.3, 59, 0, 4.6, -26.5, wood);
+  box(0.35, 4.6, 57, -5.4, 2.3, -25.7, plaster);
+  box(0.35, 4.6, 57, 5.4, 2.3, -25.7, palePlaster);
   box(2.6, 5.08, 1.4, -6.45, 2.54, 2.2, exterior);
   box(2.6, 5.08, 1.4, 6.45, 2.54, 2.2, exterior);
   box(15.5, 0.52, 2.6, 0, 4.82, 3.2, exterior);
   portal(3.1, true);
-  for (const z of [-7.8, -17.8, -27.8]) portal(z);
+  for (const z of [-7.8, -17.8, -27.8, -37.8]) portal(z);
   // Offset the exhibition walls so the next display comes into view as the
   // camera rounds the end of the wall, without narrowing the walking path.
-  for (const z of [-10.32, -20.32, -30.32]) {
+  for (const z of [-10.32, -20.32, -30.32, -40.32]) {
     box(4.72, 4.43, 0.32, 3.01, 2.21, z, plaster);
     box(0.075, 4.43, 0.36, 0.62, 2.21, z, wood);
     box(4.62, 0.078, 0.037, 3.03, 0.06, z + 0.174, bronze);
   }
 
   const grout = surface('#49443e', { roughness: 0.98 });
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < 33; i++) {
     const z = 11 - i * 1.92;
     box(z > 3.1 ? 8.03 : 10.65, 0.003, 0.012, 0, -0.012, z, grout);
   }
-  for (const x of [-3.85, -1.92, 0, 1.92, 3.85]) box(0.012, 0.003, 52, x, -0.012, -15.8, grout);
+  for (const x of [-3.85, -1.92, 0, 1.92, 3.85]) box(0.012, 0.003, 62, x, -0.012, -20.8, grout);
   const reflection = polishedFloor();
   reflection.rotation.x = -Math.PI / 2;
-  reflection.position.set(0, -0.016, -17.25);
+  reflection.position.set(0, -0.016, -22.25);
   scene.add(reflection);
 
   for (const x of [-5.13, 5.13]) {
-    box(0.06, 0.12, 45.9, x, 0.06, -20.5, bronze);
-    box(0.19, 0.15, 44, x, 4.38, -20.4, wood);
-    box(0.03, 0.03, 43.6, x * 0.978, 4.28, -20.5, softStrip);
+    box(0.06, 0.12, 55.9, x, 0.06, -25.5, bronze);
+    box(0.19, 0.15, 54, x, 4.38, -25.4, wood);
+    box(0.03, 0.03, 53.6, x * 0.978, 4.28, -25.5, softStrip);
   }
-  for (const z of [0, -9.8, -19.8, -29.8, -38.2]) {
+  for (const z of [0, -9.8, -19.8, -29.8, -39.8, -48.2]) {
     box(0.045, 0.068, 6.15, 3.05, 4.39, z, bronze);
     light(0xffca96, 13, 10.8, 3.93, 3.56, z - 1.4);
     light(0xe4d7c3, 11, 8.5, -3.9, 2.72, z + 0.8);
@@ -228,11 +228,12 @@ export function createStudioCamera(canvas, chapters) {
   downlight(2.93, -3.78, 2.86, -6.6, 100);
   downlight(2.84, -13.3, 2.75, -16.2, 88);
   downlight(2.91, -23.6, 2.59, -25.9, 94);
-  downlight(2.21, -33.7, 3.3, -37, 73);
+  downlight(2.23, -32.8, 2.7, -35.65, 88);
+  downlight(2.21, -43.7, 3.3, -47, 73);
   light(0xffb980, 18, 9.5, 0.58, 3.02, 2.35);
   light(0xf6b77f, 15, 6.2, 4.1, 0.48, 5.15);
-  light(0x648fc9, 12, 8.8, 0.5, 2.05, -39.7);
-  for (const z of [-8.02, -18.02, -28.02]) {
+  light(0x648fc9, 12, 8.8, 0.5, 2.05, -49.7);
+  for (const z of [-8.02, -18.02, -28.02, -38.02]) {
     box(1.85, 3.35, 0.05, 3.57, 1.71, z, wood);
     for (let i = 0; i < 12; i++) box(0.042, 3.35, 0.07, 2.67 + i * 0.155, 1.71, z + 0.037, wood);
   }
@@ -240,7 +241,7 @@ export function createStudioCamera(canvas, chapters) {
   const plantPot = surface('#75533f', { ...plasterMaps, roughness: 0.95, normalScale: new Vector2(0.45, 0.45) });
   const soil = surface('#413630', { roughness: 1 });
   for (const [x, z, scale, seed] of [[3.89, 4.42, 1.16, 230], [-4.64, 5.83, 0.95, 53],
-    [-3.94, -1.32, 0.84, 102], [4.34, -33.14, 0.93, 312]]) {
+    [-3.94, -1.32, 0.84, 102], [4.34, -43.14, 0.93, 312]]) {
     addPlant(scene, x, z, scale, seed, { foliage, pot: plantPot, bark: wood, soil });
   }
 
@@ -284,38 +285,66 @@ export function createStudioCamera(canvas, chapters) {
     scene.add(marker);
   }
 
-  box(3.79, 0.15, 1.44, 2.54, 0.96, -36.21, wood);
-  for (const x of [0.95, 4.12]) box(0.13, 0.94, 0.99, x, 0.45, -36.21, bronze);
+  const globeX = 2.59;
+  const globeZ = -35.77;
+  const globeY = 2.30;
+  box(1.45, 1.00, 1.30, globeX, 0.48, globeZ, palePlaster);
+  box(1.53, 0.055, 1.38, globeX, 0.99, globeZ, wood);
+  box(1.53, 0.065, 1.38, globeX, 0.031, globeZ, bronze);
+  const foot = new Mesh(new CylinderGeometry(0.36, 0.44, 0.14, 40), bronze);
+  foot.position.set(globeX, 1.10, globeZ);
+  foot.castShadow = true;
+  scene.add(foot);
+  const upright = new Mesh(new CylinderGeometry(0.085, 0.14, 0.27, 24), bronze);
+  upright.position.set(globeX, 1.28, globeZ);
+  scene.add(upright);
+  const globeMap = texture('cv-world-map.webp', true);
+  const worldGlobe = new Mesh(new SphereGeometry(0.97, 48, 32), new MeshStandardMaterial({
+    map: globeMap, emissiveMap: globeMap, emissive: '#b8aa8d', emissiveIntensity: 0.27, roughness: 0.62,
+  }));
+  worldGlobe.position.set(globeX, globeY, globeZ);
+  worldGlobe.rotation.y = -2.95;
+  worldGlobe.castShadow = true;
+  worldGlobe.receiveShadow = true;
+  scene.add(worldGlobe);
+  const meridian = new Mesh(new TorusGeometry(1.025, 0.031, 10, 64), bronze);
+  meridian.position.copy(worldGlobe.position);
+  meridian.rotation.set(0.19, -0.48, -0.32);
+  scene.add(meridian);
+  light(0xffce9e, 10.5, 5.2, 0.99, 3.07, -33.8);
+
+  box(3.79, 0.15, 1.44, 2.54, 0.96, -46.21, wood);
+  for (const x of [0.95, 4.12]) box(0.13, 0.94, 0.99, x, 0.45, -46.21, bronze);
   const lampFoot = new Mesh(new CylinderGeometry(0.22, 0.23, 0.075, 22), bronze);
-  lampFoot.position.set(3.5, 1.07, -36.47);
+  lampFoot.position.set(3.5, 1.07, -46.47);
   scene.add(lampFoot);
-  box(0.047, 0.61, 0.047, 3.5, 1.39, -36.47, bronze);
+  box(0.047, 0.61, 0.047, 3.5, 1.39, -46.47, bronze);
   const lampShade = new Mesh(new CylinderGeometry(0.12, 0.34, 0.27, 22), shade);
-  lampShade.position.set(3.5, 1.78, -36.47);
+  lampShade.position.set(3.5, 1.78, -46.47);
   scene.add(lampShade);
   const lampGlow = new Mesh(new CylinderGeometry(0.27, 0.28, 0.022, 22), strip);
-  lampGlow.position.set(3.5, 1.648, -36.47);
+  lampGlow.position.set(3.5, 1.648, -46.47);
   scene.add(lampGlow);
-  light(0xffbb7a, 12, 4.3, 3.5, 1.57, -36.45);
-  box(0.52, 0.038, 0.37, 2.75, 1.057, -35.94, paper).rotation.y = -0.13;
-  box(0.49, 0.013, 0.33, 2.71, 1.085, -35.9, shade).rotation.y = 0.09;
+  light(0xffbb7a, 12, 4.3, 3.5, 1.57, -46.45);
+  box(0.52, 0.038, 0.37, 2.75, 1.057, -45.94, paper).rotation.y = -0.13;
+  box(0.49, 0.013, 0.33, 2.71, 1.085, -45.90, shade).rotation.y = 0.09;
   for (let i = 0; i < 4; i++) {
     const y = 0.32 + i * 0.62;
-    box(2.94, 0.065, 0.41, -2.59, y, -39.93, wood);
+    box(2.94, 0.065, 0.41, -2.59, y, -49.93, wood);
     for (let j = 0; j < 9; j++) {
       const height = 0.18 + ((i * 7 + j * 13) % 17) * 0.012;
-      const book = box(0.07 + (j % 3) * 0.021, height, 0.23, -3.7 + j * 0.14, y + 0.035 + height / 2, -39.91, j % 3 ? shade : paper);
+      const book = box(0.07 + (j % 3) * 0.021, height, 0.23, -3.7 + j * 0.14, y + 0.035 + height / 2, -49.91, j % 3 ? shade : paper);
       book.rotation.z = j === 7 ? 0.13 : 0;
     }
   }
-  box(0.93, 0.12, 0.99, 2.22, 0.53, -34.98, shade);
-  box(0.92, 0.61, 0.16, 2.22, 0.78, -34.53, shade);
-  for (const x of [1.83, 2.61]) for (const z of [-35.4, -34.58]) box(0.065, 0.53, 0.065, x, 0.265, z, bronze);
+  box(0.93, 0.12, 0.99, 2.22, 0.53, -44.98, shade);
+  box(0.92, 0.61, 0.16, 2.22, 0.78, -44.53, shade);
+  for (const x of [1.83, 2.61]) for (const z of [-45.40, -44.58]) box(0.065, 0.53, 0.065, x, 0.265, z, bronze);
 
   const skyline = new MeshBasicMaterial({ color: 0x33485f, fog: false });
-  panel(8.15, 3.79, 0.5, 2.05, -40.57, skyline);
-  for (const x of [-3.62, -0.9, 1.82, 4.54]) box(0.1, 4.02, 0.16, x, 1.99, -40.38, bronze);
-  for (const y of [0.18, 3.96]) box(8.32, 0.13, 0.2, 0.47, y, -40.38, bronze);
+  panel(8.15, 3.79, 0.5, 2.05, -50.57, skyline);
+  for (const x of [-3.62, -0.9, 1.82, 4.54]) box(0.1, 4.02, 0.16, x, 1.99, -50.38, bronze);
+  for (const y of [0.18, 3.96]) box(8.32, 0.13, 0.2, 0.47, y, -50.38, bronze);
   loader.load(asset('scene-4.webp'), (map) => {
     if (disposed) { map.dispose(); return; }
     // Sample the exterior visible through the concept image's right window.
@@ -408,6 +437,7 @@ export function createStudioCamera(canvas, chapters) {
       if (object.isReflector) return;
       resources.add(object.material);
       if (object.material.map) resources.add(object.material.map);
+      if (object.material.emissiveMap) resources.add(object.material.emissiveMap);
       if (object.material.normalMap) resources.add(object.material.normalMap);
       if (object.material.roughnessMap) resources.add(object.material.roughnessMap);
       if (object.isInstancedMesh) object.dispose();
@@ -459,7 +489,7 @@ function polishedFloor() {
         #include <colorspace_fragment>
       }`,
   };
-  const floor = new Reflector(new PlaneGeometry(10.67, 55), {
+  const floor = new Reflector(new PlaneGeometry(10.67, 65), {
     textureWidth: 384, textureHeight: 384, multisample: 0, clipBias: 0.002, shader,
   });
   floor.material.transparent = true;
