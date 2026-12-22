@@ -8,6 +8,7 @@
   <title>CV — Irfan Shiraj Dossani</title>
   <link rel="stylesheet" href="studio.css">
   <link rel="stylesheet" href="cv.css">
+  <script src="cv.js" defer></script>
 </head>
 <body class="cv-page">
   <header class="topbar">
@@ -25,101 +26,114 @@
       <p class="cv-role">Marketing &amp; Branding Consultant</p>
       <p class="cv-summary">I bring 12+ years of international experience in marketing, digital media, financial services and customer support. My work spans branding strategy, digital marketing, website development and emerging AI technologies. I help businesses grow through strategic marketing, digital transformation and technology across Oman, the UAE, India, Canada, Africa and the United States.</p>
       <div class="cv-contact">
+        <a class="cv-explore" href="#experience">Explore my career <span aria-hidden="true">↓</span></a>
         <a class="cv-download" href="assets/Irfan-Shiraj-Dossani-CV.pdf" download>Download CV <span>(PDF)</span></a>
-        <a href="mailto:info@irfandossani.com">info@irfandossani.com</a>
-        <a href="https://www.linkedin.com/in/idossani">LinkedIn <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
+    <nav class="cv-jumps" aria-label="CV sections">
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills &amp; expertise</a>
+      <a href="#education">Education</a>
+      <a href="#cv-contact">Get in touch</a>
+    </nav>
+
     <div class="cv-layout">
       <section class="cv-experience" aria-labelledby="experience">
-        <h2 id="experience">Professional experience</h2>
-        <ol class="cv-timeline">
-          <li>
-            <article>
-              <p class="cv-date"><time datetime="2019-07">July 2019</time> – Present</p>
-              <h3>Marketing &amp; Branding Consultant</h3>
-              <p class="cv-employer">Lustrous Glory International · Muscat, Oman</p>
-              <ul>
-                <li>Advise businesses on branding, digital marketing and growth strategy.</li>
-                <li>Manage corporate gifting solutions and event services for corporate clients.</li>
-                <li>Develop and run digital marketing campaigns across social media and web platforms.</li>
-                <li>Design websites, digital assets and online branding materials, and oversee their development.</li>
-                <li>Help businesses improve their online presence, customer engagement and return on marketing investment.</li>
-              </ul>
-            </article>
-          </li>
-          <li>
-            <article>
-              <p class="cv-date"><time datetime="2015-01">January 2015</time> – <time datetime="2019-06">June 2019</time></p>
-              <h3>Senior Customer Service Agent, Card Security</h3>
-              <p class="cv-employer">American Express / NCO · Mumbai, India</p>
-              <ul>
-                <li>Handled inbound and outbound calls for credit card security and fraud prevention.</li>
-                <li>Verified suspicious transactions and helped customers resolve potential fraud cases.</li>
-                <li>Followed security protocols and financial regulations.</li>
-                <li>Supported customers while maintaining service quality and customer satisfaction.</li>
-              </ul>
-            </article>
-          </li>
-          <li>
-            <article>
-              <p class="cv-date"><time datetime="2012-09">September 2012</time> – <time datetime="2014-12">December 2014</time></p>
-              <h3>Team Leader, Credit Card &amp; Personal Loan Sales</h3>
-              <p class="cv-employer">CreditLink Marketing Group · Dubai, UAE</p>
-              <ul>
-                <li>Led a team of 25 agents selling credit cards and personal loans.</li>
-                <li>Trained agents in sales techniques, product knowledge and client engagement.</li>
-                <li>Monitored team performance and ensured the team met monthly sales targets.</li>
-              </ul>
-            </article>
-          </li>
-          <li>
-            <article>
-              <p class="cv-date"><time datetime="2011-11">November 2011</time> – <time datetime="2012-08">August 2012</time></p>
-              <h3>Customer Service Representative</h3>
-              <p class="cv-employer">Zenta · Mumbai, India</p>
-              <ul>
-                <li>Provided inbound and outbound customer support.</li>
-                <li>Helped customers verify transactions and resolve account inquiries.</li>
-              </ul>
-            </article>
-          </li>
-          <li>
-            <article>
-              <p class="cv-date"><time datetime="2009-03">March 2009</time> – <time datetime="2011-09">September 2011</time></p>
-              <h3>Smartphone Technical Support Agent, Tier 1</h3>
-              <p class="cv-employer">Rogers Communications · Toronto, Canada</p>
-              <ul>
-                <li>Provided technical support for smartphones and mobile devices.</li>
-                <li>Diagnosed and resolved technical issues on inbound support calls.</li>
-              </ul>
-            </article>
-          </li>
-          <li>
-            <article>
-              <p class="cv-date"><time datetime="2007-01">January 2007</time> – <time datetime="2009-01">January 2009</time></p>
-              <h3>Executive Office Administrator</h3>
-              <p class="cv-employer">Aga Khan Council · Kinshasa, Congo</p>
-              <ul>
-                <li>Provided executive administrative support to Council members and leadership.</li>
-                <li>Coordinated meetings, documentation and official communications.</li>
-              </ul>
-            </article>
-          </li>
-          <li>
-            <article>
-              <p class="cv-date"><time datetime="2004-01">January 2004</time> – <time datetime="2007-11">November 2007</time></p>
-              <h3>Personal Banker</h3>
-              <p class="cv-employer">International Bank of Commerce · Houston, Texas</p>
-              <ul>
-                <li>Assisted clients with personal banking services, financial products and account management.</li>
-                <li>Advised clients on loans, credit products and financial planning.</li>
-                <li>Built strong client relationships and maintained high service standards.</li>
-              </ul>
-            </article>
-          </li>
-        </ol>
+        <div class="cv-experience-heading">
+          <h2 id="experience">Explore my career</h2>
+          <p>Choose an employer to see the role and responsibilities.</p>
+        </div>
+        <div class="cv-exhibit">
+          <div class="cv-rail" aria-label="Career timeline">
+              <a href="#lustrous-glory"><span>2019–Present</span>Lustrous Glory International</a>
+              <a href="#american-express"><span>2015–2019</span>American Express / NCO</a>
+              <a href="#creditlink"><span>2012–2014</span>CreditLink Marketing Group</a>
+              <a href="#zenta"><span>2011–2012</span>Zenta</a>
+              <a href="#rogers"><span>2009–2011</span>Rogers Communications</a>
+              <a href="#aga-khan-council"><span>2007–2009</span>Aga Khan Council</a>
+              <a href="#international-bank-of-commerce"><span>2004–2007</span>International Bank of Commerce</a>
+          </div>
+          <div class="cv-stage">
+            <div class="cv-controls" hidden>
+              <button type="button" data-step="-1" aria-label="More recent role"><span aria-hidden="true">←</span></button>
+              <span class="cv-position" role="status"></span>
+              <button type="button" data-step="1" aria-label="Earlier role"><span aria-hidden="true">→</span></button>
+            </div>
+            <div class="cv-timeline">
+              <article id="lustrous-glory" aria-labelledby="lustrous-glory-title">
+                <p class="cv-date"><time datetime="2019-07">July 2019</time> – Present</p>
+                <h3 id="lustrous-glory-title">Marketing &amp; Branding Consultant</h3>
+                <p class="cv-employer">Lustrous Glory International · Muscat, Oman</p>
+                <ul>
+                  <li>Advise businesses on branding, digital marketing and growth strategy.</li>
+                  <li>Manage corporate gifting solutions and event services for corporate clients.</li>
+                  <li>Develop and run digital marketing campaigns across social media and web platforms.</li>
+                  <li>Design websites, digital assets and online branding materials, and oversee their development.</li>
+                  <li>Help businesses improve their online presence, customer engagement and return on marketing investment.</li>
+                </ul>
+              </article>
+              <article id="american-express" aria-labelledby="american-express-title">
+                <p class="cv-date"><time datetime="2015-01">January 2015</time> – <time datetime="2019-06">June 2019</time></p>
+                <h3 id="american-express-title">Senior Customer Service Agent, Card Security</h3>
+                <p class="cv-employer">American Express / NCO · Mumbai, India</p>
+                <ul>
+                  <li>Handled inbound and outbound calls for credit card security and fraud prevention.</li>
+                  <li>Verified suspicious transactions and helped customers resolve potential fraud cases.</li>
+                  <li>Followed security protocols and financial regulations.</li>
+                  <li>Supported customers while maintaining service quality and customer satisfaction.</li>
+                </ul>
+              </article>
+              <article id="creditlink" aria-labelledby="creditlink-title">
+                <p class="cv-date"><time datetime="2012-09">September 2012</time> – <time datetime="2014-12">December 2014</time></p>
+                <h3 id="creditlink-title">Team Leader, Credit Card &amp; Personal Loan Sales</h3>
+                <p class="cv-employer">CreditLink Marketing Group · Dubai, UAE</p>
+                <ul>
+                  <li>Led a team of 25 agents selling credit cards and personal loans.</li>
+                  <li>Trained agents in sales techniques, product knowledge and client engagement.</li>
+                  <li>Monitored team performance and ensured the team met monthly sales targets.</li>
+                </ul>
+              </article>
+              <article id="zenta" aria-labelledby="zenta-title">
+                <p class="cv-date"><time datetime="2011-11">November 2011</time> – <time datetime="2012-08">August 2012</time></p>
+                <h3 id="zenta-title">Customer Service Representative</h3>
+                <p class="cv-employer">Zenta · Mumbai, India</p>
+                <ul>
+                  <li>Provided inbound and outbound customer support.</li>
+                  <li>Helped customers verify transactions and resolve account inquiries.</li>
+                </ul>
+              </article>
+              <article id="rogers" aria-labelledby="rogers-title">
+                <p class="cv-date"><time datetime="2009-03">March 2009</time> – <time datetime="2011-09">September 2011</time></p>
+                <h3 id="rogers-title">Smartphone Technical Support Agent, Tier 1</h3>
+                <p class="cv-employer">Rogers Communications · Toronto, Canada</p>
+                <ul>
+                  <li>Provided technical support for smartphones and mobile devices.</li>
+                  <li>Diagnosed and resolved technical issues on inbound support calls.</li>
+                </ul>
+              </article>
+              <article id="aga-khan-council" aria-labelledby="aga-khan-council-title">
+                <p class="cv-date"><time datetime="2007-01">January 2007</time> – <time datetime="2009-01">January 2009</time></p>
+                <h3 id="aga-khan-council-title">Executive Office Administrator</h3>
+                <p class="cv-employer">Aga Khan Council · Kinshasa, Congo</p>
+                <ul>
+                  <li>Provided executive administrative support to Council members and leadership.</li>
+                  <li>Coordinated meetings, documentation and official communications.</li>
+                </ul>
+              </article>
+              <article id="international-bank-of-commerce" aria-labelledby="international-bank-of-commerce-title">
+                <p class="cv-date"><time datetime="2004-01">January 2004</time> – <time datetime="2007-11">November 2007</time></p>
+                <h3 id="international-bank-of-commerce-title">Personal Banker</h3>
+                <p class="cv-employer">International Bank of Commerce · Houston, Texas</p>
+                <ul>
+                  <li>Assisted clients with personal banking services, financial products and account management.</li>
+                  <li>Advised clients on loans, credit products and financial planning.</li>
+                  <li>Built strong client relationships and maintained high service standards.</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
       </section>
 
       <aside class="cv-sidebar" aria-label="Skills, expertise and education">
@@ -154,8 +168,13 @@
         </section>
       </aside>
     </div>
-    <footer class="cv-footer">
-      <a href="/">← Back to the studio</a>
+    <footer class="cv-footer" id="cv-contact">
+      <h2>Get in touch</h2>
+      <div>
+        <a href="mailto:info@irfandossani.com">info@irfandossani.com</a>
+        <a href="https://www.linkedin.com/in/idossani">LinkedIn <span aria-hidden="true">↗</span></a>
+        <a href="/">← Back to the studio</a>
+      </div>
     </footer>
   </main>
 </body>
