@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#161713">
+  <meta name="description" content="Explore Swipewire Designs by Irfan Dossani. Shop 3D print kits, e-cards, planners and digital downloads on Payhip.">
+  <title>Swipewire Designs Shop | Irfan Dossani</title>
+  <link rel="icon" type="image/png" href="../assets/irfan-dossani-gold-monogram.png">
+  <link rel="stylesheet" href="shop.css">
+  <script type="module" src="shop.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalog">Skip to products</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="Irfan Dossani studio">
+        <img src="../assets/irfan-dossani-gold-monogram.png" width="40" height="40" alt="">
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/">Studio</a>
+        <a href="../cv.html">CV</a>
+        <a href="./" aria-current="page">Shop</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="shop-title">
+      <div class="hero-copy">
+        <p class="eyebrow">The studio shop</p>
+        <h1 id="shop-title">Swipewire<br>Designs<span>.</span></h1>
+        <p class="intro">Digital downloads to print, send and make. Explore 3D print kits, e-cards, planners and more.</p>
+        <a class="primary" href="#catalog">Browse the shop <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="feature" id="feature" hidden>
+        <button type="button" class="feature-cover">
+          <img id="feature-image" alt="" fetchpriority="high">
+          <span aria-hidden="true">↗</span>
+        </button>
+        <div class="feature-bar">
+          <p class="feature-label" aria-live="polite"><span class="eyebrow">Featured</span><strong id="feature-title"></strong></p>
+          <div class="feature-controls" role="group" aria-label="Featured products">
+            <button id="feature-prev" type="button" aria-label="Previous featured product">←</button>
+            <button id="feature-next" type="button" aria-label="Next featured product">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog" tabindex="-1" aria-labelledby="catalog-title">
+      <div class="catalog-heading">
+        <h2 id="catalog-title">Explore the catalog</h2>
+        <label class="search" id="search-box" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+          <input id="search" type="search" aria-label="Search products" placeholder="Search products">
+        </label>
+      </div>
+      <div id="filters" class="filters" role="group" aria-label="Filter products by category" hidden></div>
+      <div class="results-bar" id="results-bar" hidden>
+        <p id="results" role="status"></p>
+        <button class="reset" id="clear-filters" hidden type="button">Clear filters</button>
+      </div>
+      <p id="catalog-message">Browse Swipewire Designs directly on <a href="https://payhip.com/SwipewireDesigns">Payhip</a>.</p>
+      <div class="product-grid" id="products"></div>
+      <button class="show-more" id="show-more" type="button" hidden>Show more products <span aria-hidden="true">↓</span></button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>Purchases and downloads are handled by Payhip.</p>
+      <a href="https://payhip.com/SwipewireDesigns">Swipewire Designs on Payhip <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+
+  <dialog id="product-details" aria-labelledby="detail-title">
+    <form method="dialog" class="detail-close"><button aria-label="Close product preview" autofocus>×</button></form>
+    <div class="detail-layout">
+      <div class="detail-art"><img id="detail-image" alt=""></div>
+      <div class="detail-copy">
+        <p class="eyebrow" id="detail-category"></p>
+        <h2 id="detail-title"></h2>
+        <p class="detail-price" id="detail-price"></p>
+        <a id="detail-link" class="primary" href="https://payhip.com/SwipewireDesigns" target="_blank" rel="noopener">
+          <span></span> <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="product-template">
+    <article class="product">
+      <button type="button" class="product-cover">
+        <img alt="" decoding="async" loading="lazy">
+        <span aria-hidden="true">Quick view ↗</span>
+      </button>
+      <div class="product-body">
+        <p class="product-category"></p>
+        <h3></h3>
+        <div class="product-action">
+          <span class="price"></span>
+          <a target="_blank" rel="noopener"><span></span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
