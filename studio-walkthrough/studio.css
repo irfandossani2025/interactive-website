@@ -174,15 +174,34 @@ dialog::backdrop { background: #0a0b0cd8; }
 body:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 700px) {
   .topbar { min-height: 3.8rem; }
+  .studio-page { --gutter: clamp(1.1rem, 5vw, 2rem); }
+  .studio-page .topbar { padding-inline: var(--gutter); }
   .viewport::after { background: linear-gradient(0deg, #0d100ffc, #0d100fc4 40%, #0e100f10 80%); }
   .chapter {
-    align-items: end;
-    min-height: max(38rem, 100svh);
-    padding: 5.3rem var(--gutter) 6.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    gap: clamp(.85rem, 2.4svh, 1.35rem);
+    min-height: max(32rem, 100svh);
+    padding: 5.1rem var(--gutter) max(1rem, calc(env(safe-area-inset-bottom) + .65rem));
     background-image: linear-gradient(0deg, #101312f5, #101312b8 40%, #100f1018 80%), var(--scene);
   }
+  .chapter .eyebrow { margin-bottom: .55rem; }
   .chapter h1, .chapter h2 { font-size: clamp(2.15rem, 10.8vw, 4.6rem); }
-  .summary { margin-top: 1.1rem; }
+  .chapter .summary { max-width: 36ch; margin-top: .7rem; line-height: 1.55; }
+  .chapter-inner > .button, .chapter .actions { margin-top: .9rem; }
+  .chapter .actions { gap: .4rem .9rem; }
+  .chapter .actions > a:not(.button) { display: inline-flex; align-items: center; min-height: 32px; }
+  .chapter .next {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: .65rem;
+    min-width: 0;
+    min-height: 44px;
+    padding: .55rem .85rem .45rem 0;
+  }
+  .chapter .next span { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -192,6 +211,15 @@ body:has(dialog[open]) { overflow: hidden; }
   .topbar { padding-inline: 1rem; }
   .topbar nav { gap: .85rem; }
   .topbar nav a { font-size: .8rem; }
+}
+
+@media (max-width: 360px) {
+  .contact .actions {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    justify-content: start;
+  }
+  .contact .actions .button { grid-column: 1 / -1; justify-self: start; }
 }
 
 .career { --scene: url("assets/scene-career.webp"); }
@@ -257,4 +285,5 @@ dialog.globe-dialog[open] { display: grid; gap: .45rem; }
 
 @media (max-width: 700px) {
   .career { --scene: url("assets/scene-career-portrait.webp"); }
+  .career .career-hint { margin-top: .25rem; }
 }
