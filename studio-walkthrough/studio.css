@@ -97,6 +97,7 @@ main { position: relative; }
 .contact { --scene: url("assets/scene-4.webp"); }
 .has-camera .chapter { background: transparent; }
 .chapter-inner { max-width: 45rem; }
+.swipewire .chapter-inner { width: fit-content; }
 .eyebrow {
   font: 650 .75rem/1.4 var(--body);
   letter-spacing: .14em;
@@ -224,7 +225,14 @@ body:has(dialog[open]) { overflow: hidden; }
 }
 
 .career { --scene: url("assets/scene-career.webp"); }
-.has-camera .career.is-globe-pointed { cursor: pointer; }
+.has-camera .chapter.is-exhibit-pointed { cursor: pointer; }
+.shop-tap-hint { display: none; }
+.has-camera .shop-tap-hint {
+  display: inline-block;
+  margin-inline-start: .6rem;
+  color: var(--gold);
+  font-size: .82rem;
+}
 .career-hint {
   display: inline-flex;
   align-items: center;

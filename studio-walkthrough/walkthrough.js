@@ -3,49 +3,64 @@ const progressBar = document.querySelector('.progress');
 const dialog = document.querySelector('#case-dialog');
 const careerStop = document.querySelector('.career');
 const globeLink = careerStop.querySelector('.globe-link');
+const shopStop = document.querySelector('.swipewire');
+const shopLink = shopStop.querySelector('.button');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let activeCamera;
 let cameraRequest = 0;
 let opener;
 let caseScrollPosition = 0;
 let maxScroll = 0;
-let globePress;
+let exhibitPress;
 const tapTolerance = 9;
+const exhibits = new Map([
+  [careerStop, { link: globeLink, hit: (camera, x, y) => camera.hitsCareerGlobe(x, y) }],
+  [shopStop, { link: shopLink, hit: (camera, x, y) => camera.hitsShopDisplay(x, y) }],
+]);
 
-function pointsAtGlobe(event) {
-  return event.target === careerStop && activeCamera?.hitsCareerGlobe(event.clientX, event.clientY);
+function pointedExhibit(event) {
+  const exhibit = exhibits.get(event.target);
+  return activeCamera && exhibit?.hit(activeCamera, event.clientX, event.clientY) ? exhibit : undefined;
 }
 
 function staysWithinTap(event) {
-  return globePress && Math.hypot(event.clientX - globePress.x, event.clientY - globePress.y) <= tapTolerance;
+  return exhibitPress && Math.hypot(event.clientX - exhibitPress.x, event.clientY - exhibitPress.y) <= tapTolerance;
 }
 
-function clearGlobePointer() {
-  globePress = undefined;
-  careerStop.classList.remove('is-globe-pointed');
+function clearExhibitPointer() {
+  exhibitPress = undefined;
+  for (const stop of exhibits.keys()) stop.classList.remove('is-exhibit-pointed');
 }
 
-careerStop.addEventListener('pointerdown', (event) => {
-  globePress = undefined;
-  if (event.isPrimary && event.button === 0 && pointsAtGlobe(event)) {
-    globePress = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-  }
-});
-careerStop.addEventListener('pointermove', (event) => {
-  if (globePress?.pointerId === event.pointerId && !staysWithinTap(event)) globePress = undefined;
-  if (event.pointerType === 'mouse') careerStop.classList.toggle('is-globe-pointed', Boolean(pointsAtGlobe(event)));
-});
-careerStop.addEventListener('pointercancel', clearGlobePointer);
-careerStop.addEventListener('pointerleave', (event) => {
-  if (event.pointerType === 'mouse') clearGlobePointer();
-});
-addEventListener('scroll', clearGlobePointer, { passive: true });
+for (const stop of exhibits.keys()) {
+  stop.addEventListener('pointerdown', (event) => {
+    exhibitPress = undefined;
+    if (!event.isPrimary || event.button !== 0) return;
+    const exhibit = pointedExhibit(event);
+    if (exhibit) exhibitPress = { exhibit, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  stop.addEventListener('pointermove', (event) => {
+    if (exhibitPress?.pointerId === event.pointerId && !staysWithinTap(event)) exhibitPress = undefined;
+    if (event.pointerType === 'mouse') stop.classList.toggle('is-exhibit-pointed', Boolean(pointedExhibit(event)));
+  });
+  stop.addEventListener('pointercancel', clearExhibitPointer);
+  stop.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') clearExhibitPointer();
+  });
+}
+addEventListener('scroll', clearExhibitPointer, { passive: true });
 
 document.addEventListener('click', (event) => {
-  const tappedGlobe = event.detail > 0 && staysWithinTap(event) && pointsAtGlobe(event);
-  clearGlobePointer();
+  const exhibit = event.detail > 0 && staysWithinTap(event) && pointedExhibit(event);
+  const tappedLink = exhibit && exhibitPress?.exhibit === exhibit ? exhibit.link : undefined;
+  clearExhibitPointer();
   if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = tappedGlobe ? globeLink : event.target.closest('.case-link, .globe-link');
+  if (tappedLink === shopLink) {
+    location.assign(shopLink.href);
+    return;
+  }
+  const tappedGlobe = tappedLink === globeLink;
+  const link = tappedLink || event.target.closest('.case-link, .globe-link');
   if (!link) return;
   if (tappedGlobe && typeof dialog.showModal !== 'function') {
     location.assign(globeLink.href);

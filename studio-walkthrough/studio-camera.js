@@ -21,8 +21,8 @@ export function createStudioCamera(canvas, chapters) {
   const boxGeometries = new Map();
   const spotlights = [];
   const staticBoxes = [];
-  const globeRay = new Raycaster();
-  const globePointer = new Vector2();
+  const exhibitRay = new Raycaster();
+  const exhibitPointer = new Vector2();
   const positions = new CatmullRomCurve3([
     vec(-0.65, 1.64, 10.5), vec(-1.35, 1.66, -1.7), vec(-0.97, 1.67, -11.8),
     vec(-1.25, 1.64, -21.8), vec(-1.05, 1.67, -32.05), vec(-1.08, 1.64, -42.2),
@@ -184,9 +184,10 @@ export function createStudioCamera(canvas, chapters) {
     mount.position.set(x, y, z);
     mount.rotation.y = angle;
     scene.add(mount);
-    box(w + 0.18, h + 0.18, 0.13, 0, 0, 0, bronze, mount);
+    const frame = box(w + 0.18, h + 0.18, 0.13, 0, 0, 0, bronze, mount);
     box(w + 0.052, h + 0.052, 0.14, 0, 0, 0.02, black, mount);
     panel(w, h, 0, 0, 0.095, artMaterial, mount);
+    return frame;
   }
 
   const ambient = new HemisphereLight(0xe6ebf8, 0x897362, compact ? 1.44 : 1.17);
@@ -211,8 +212,9 @@ export function createStudioCamera(canvas, chapters) {
   // Offset the exhibition walls so the next display comes into view as the
   // camera rounds the end of the wall, without narrowing the walking path.
   const globeEntryZ = -30.32;
+  const shopEntryZ = -40.32;
   let globeEntry;
-  for (const z of [-10.32, -20.32, globeEntryZ, -40.32, -50.32]) {
+  for (const z of [-10.32, -20.32, globeEntryZ, shopEntryZ, -50.32]) {
     const wall = box(4.72, 4.43, 0.32, 3.01, 2.21, z, plaster);
     if (z === globeEntryZ) globeEntry = wall;
     box(0.075, 4.43, 0.36, 0.62, 2.21, z, wood);
@@ -346,9 +348,10 @@ export function createStudioCamera(canvas, chapters) {
     { id: 'Gu5wv', width: 0.91, height: 0.91, x: 1.09, y: 2.12, z: -46.62, angle: 0.12 },
     { id: '1SxYC', width: 0.91, height: 0.91, x: 4.13, y: 2.12, z: -46.64, angle: -0.24 },
   ];
+  const shopFrames = [];
   for (const { id, width, height, x, y, z, angle } of shopPrints) {
     const art = new MeshBasicMaterial({ map: texture('../shop/covers/' + id + '.webp', true) });
-    pictureFrame(width, height, x, y, z, art, angle);
+    shopFrames.push(pictureFrame(width, height, x, y, z, art, angle));
     box(0.11, y - height / 2 - 0.99, 0.13, x, (y - height / 2 + 0.99) / 2, z, bronze);
   }
 
@@ -480,21 +483,31 @@ export function createStudioCamera(canvas, chapters) {
   draw();
   classList.add('has-camera');
 
-  function hitsCareerGlobe(x, y) {
+  function pointExhibitRay(x, y) {
     if (disposed || !classList.contains('has-camera')) return false;
 
     const bounds = canvas.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return false;
-    globePointer.set(2 * (x - bounds.left) / bounds.width - 1, 1 - 2 * (y - bounds.top) / bounds.height);
-    globeRay.setFromCamera(globePointer, camera);
-    if (!globeRay.ray.intersectSphere(globeBounds, globeHit)) return false;
+    exhibitPointer.set(2 * (x - bounds.left) / bounds.width - 1, 1 - 2 * (y - bounds.top) / bounds.height);
+    exhibitRay.setFromCamera(exhibitPointer, camera);
+    return true;
+  }
+
+  function hitsCareerGlobe(x, y) {
+    if (!pointExhibitRay(x, y) || !exhibitRay.ray.intersectSphere(globeBounds, globeHit)) return false;
 
     // The gallery wall can hide the exhibit as the camera approaches it.
     if (camera.position.z > globeEntryZ) {
-      const [wallHit] = globeRay.intersectObject(globeEntry, false);
+      const [wallHit] = exhibitRay.intersectObject(globeEntry, false);
       if (wallHit && wallHit.distance < camera.position.distanceTo(globeHit)) return false;
     }
     return true;
+  }
+
+  function hitsShopDisplay(x, y) {
+    // The entry wall hides the display until the camera has entered the shop.
+    if (camera.position.z > shopEntryZ || !pointExhibitRay(x, y)) return false;
+    return exhibitRay.intersectObjects(shopFrames, false).some((hit) => hit.distance >= camera.near);
   }
 
   function setPaused(value) {
@@ -507,7 +520,7 @@ export function createStudioCamera(canvas, chapters) {
     }
   }
 
-  return { hitsCareerGlobe, setPaused, dispose() {
+  return { hitsCareerGlobe, hitsShopDisplay, setPaused, dispose() {
     disposed = true;
     fallback();
     cancelAnimationFrame(scheduled);
