@@ -64,32 +64,19 @@ dialog.addEventListener('click', event => {
 });
 
 async function buildGlobe() {
-  const {
-    AmbientLight, DirectionalLight, Mesh, MeshPhongMaterial, OrthographicCamera, Scene,
-    SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
-  } = await import('./assets/vendor/three.module.min.js');
-
   const stage = atlas.querySelector('.globe-stage');
   const view = stage.querySelector('.globe-view');
   const canvas = view.querySelector('canvas');
   const pins = view.querySelector('.globe-pins');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const compact = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+  const map = new Image();
+  map.src = new URL(compact ? './assets/cv-world-map-compact.webp' : './assets/cv-world-map.webp', import.meta.url).href;
+  await map.decode();
 
-  let texture;
-  try {
-    texture = await new TextureLoader().loadAsync(new URL('./assets/cv-world-map.webp', import.meta.url).href);
-  } catch {
-    renderer.dispose();
-    return;
-  }
-  texture.colorSpace = SRGBColorSpace;
-
-  const scene = new Scene();
-  const camera = new OrthographicCamera(-1, 1, 1, -1, .1, 10);
-  const direction = new Vector3();
-  const screen = new Vector3();
+  let drawMap = createGlobeRenderer(canvas, map);
+  let width = 0;
+  let height = 0;
   const radians = Math.PI / 180;
   const home = { lat: 18, lon: 39 };
   let { lat, lon } = home;
@@ -97,18 +84,14 @@ async function buildGlobe() {
   let animation = 0;
   let drag = null;
 
-  scene.add(new Mesh(
-    new SphereGeometry(1, 64, 40),
-    new MeshPhongMaterial({ map: texture, shininess: 11, specular: 0x122427 }),
-  ));
-  scene.add(new AmbientLight(0xc5d7d5, 1.75));
-  const keyLight = new DirectionalLight(0xffdfb2, 2.05);
-  scene.add(keyLight);
-
-  function coordinates(vector, latitude, longitude) {
+  function coordinates(latitude, longitude) {
     const phi = latitude * radians;
     const lambda = longitude * radians;
-    return vector.set(Math.cos(phi) * Math.cos(lambda), Math.sin(phi), -Math.cos(phi) * Math.sin(lambda));
+    return [Math.cos(phi) * Math.cos(lambda), Math.sin(phi), -Math.cos(phi) * Math.sin(lambda)];
+  }
+
+  function dot(a, b) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   }
 
   const markers = cities.map(city => {
@@ -123,19 +106,18 @@ async function buildGlobe() {
     button.setAttribute('aria-haspopup', 'dialog');
     button.addEventListener('click', () => openCity(city));
     pins.append(line, button);
-    return { city, line, button, vector: coordinates(new Vector3(), Number(city.dataset.lat), Number(city.dataset.lon)) };
+    return { city, line, button, vector: coordinates(Number(city.dataset.lat), Number(city.dataset.lon)) };
   });
 
-  function positionPins(width, height) {
+  function positionPins(direction, right, up, pixelRadius) {
     const visible = [];
     for (const marker of markers) {
-      const front = marker.vector.dot(direction) > .23;
+      const front = dot(marker.vector, direction) > .23;
       marker.button.hidden = !front;
       marker.line.hidden = true;
       if (!front) continue;
-      screen.copy(marker.vector).project(camera);
-      const x = (screen.x + 1) * width / 2;
-      const y = (1 - screen.y) * height / 2;
+      const x = width / 2 + dot(marker.vector, right) * pixelRadius;
+      const y = height / 2 - dot(marker.vector, up) * pixelRadius;
       visible.push({ marker, x, y, labelY: y });
     }
 
@@ -177,20 +159,15 @@ async function buildGlobe() {
 
   function render() {
     frame = 0;
-    const { clientWidth: width, clientHeight: height } = view;
-    if (!width || !height) return;
+    if (stage.hidden || !width || !height) return;
     const radius = Math.max(1.12, 1.12 * height / width);
-    camera.top = radius;
-    camera.bottom = -radius;
-    camera.left = -radius * width / height;
-    camera.right = -camera.left;
-    camera.updateProjectionMatrix();
-    coordinates(direction, lat, lon);
-    camera.position.copy(direction).multiplyScalar(3);
-    camera.lookAt(0, 0, 0);
-    keyLight.position.set(-2, 3, 4).applyQuaternion(camera.quaternion);
-    renderer.render(scene, camera);
-    positionPins(width, height);
+    const phi = lat * radians;
+    const lambda = lon * radians;
+    const direction = coordinates(lat, lon);
+    const right = [-Math.sin(lambda), 0, -Math.cos(lambda)];
+    const up = [-Math.sin(phi) * Math.cos(lambda), Math.cos(phi), Math.sin(phi) * Math.sin(lambda)];
+    drawMap(direction, right, up, radius * width / height, radius);
+    positionPins(direction, right, up, height / (2 * radius));
   }
 
   function queueRender() {
@@ -287,17 +264,112 @@ async function buildGlobe() {
     reveal(false);
   });
   canvas.addEventListener('webglcontextrestored', () => {
-    reveal(true);
-    queueRender();
+    try {
+      drawMap = createGlobeRenderer(canvas, map);
+      reveal(true);
+      queueRender();
+    } catch {
+      reveal(false);
+    }
   });
 
   const observer = new ResizeObserver(() => {
     if (stage.hidden) return;
-    renderer.setSize(view.clientWidth, view.clientHeight, false);
+    width = view.clientWidth;
+    height = view.clientHeight;
+    const scale = Math.min(window.devicePixelRatio || 1, compact ? 1.35 : 1.75);
+    const nextWidth = Math.round(width * scale);
+    const nextHeight = Math.round(height * scale);
+    if (canvas.width !== nextWidth) canvas.width = nextWidth;
+    if (canvas.height !== nextHeight) canvas.height = nextHeight;
     queueRender();
   });
   observer.observe(view);
   reveal(true);
+  const selected = cities.find(city => city.hasAttribute('aria-current'));
+  if (selected) pointGlobeAt(selected);
+}
+
+function createGlobeRenderer(canvas, image) {
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false });
+  if (!gl) throw new Error('WebGL unavailable');
+
+  function compile(type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    return shader;
+  }
+
+  // Orthographic projection of the map. The same view axes also position the HTML pins.
+  const vertex = compile(gl.VERTEX_SHADER, `
+    attribute vec2 corner;
+    varying vec2 plane;
+    uniform vec2 extent;
+    void main() {
+      gl_Position = vec4(corner, 0.0, 1.0);
+      plane = corner * extent;
+    }
+  `);
+  const fragment = compile(gl.FRAGMENT_SHADER, `
+    precision highp float;
+    varying vec2 plane;
+    uniform vec3 forward;
+    uniform vec3 right;
+    uniform vec3 up;
+    uniform sampler2D worldMap;
+    uniform float edge;
+    const float PI = 3.14159265;
+    void main() {
+      float distanceSquared = dot(plane, plane);
+      if (distanceSquared >= 1.0) discard;
+      vec3 surface = vec3(plane, sqrt(1.0 - distanceSquared));
+      vec3 normal = surface.x * right + surface.y * up + surface.z * forward;
+      float longitude = atan(-normal.z, normal.x);
+      float latitude = acos(clamp(normal.y, -1.0, 1.0));
+      vec3 color = texture2D(worldMap, vec2(longitude / (2.0 * PI) + 0.5, latitude / PI)).rgb;
+      float light = 0.72 + 0.46 * max(0.0, dot(surface, normalize(vec3(-2.0, 3.0, 4.0))));
+      gl_FragColor = vec4(color * light, 1.0 - smoothstep(1.0 - edge, 1.0, distanceSquared));
+    }
+  `);
+  const program = gl.createProgram();
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.linkProgram(program);
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+
+  const corners = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const corner = gl.getAttribLocation(program, 'corner');
+  gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+  gl.enableVertexAttribArray(corner);
+
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  const extent = gl.getUniformLocation(program, 'extent');
+  const forward = gl.getUniformLocation(program, 'forward');
+  const rightAxis = gl.getUniformLocation(program, 'right');
+  const upAxis = gl.getUniformLocation(program, 'up');
+  const edge = gl.getUniformLocation(program, 'edge');
+
+  return (direction, right, up, horizontal, vertical) => {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(extent, horizontal, vertical);
+    gl.uniform3fv(forward, direction);
+    gl.uniform3fv(rightAxis, right);
+    gl.uniform3fv(upAxis, up);
+    gl.uniform1f(edge, 4 * vertical / canvas.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
 }
 
 buildGlobe().catch(() => {
