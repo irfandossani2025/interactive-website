@@ -25,15 +25,18 @@ export function createStudioCamera(canvas, chapters) {
   const globePointer = new Vector2();
   const positions = new CatmullRomCurve3([
     vec(-0.65, 1.64, 10.5), vec(-1.35, 1.66, -1.7), vec(-0.97, 1.67, -11.8),
-    vec(-1.25, 1.64, -21.8), vec(-1.05, 1.67, -32.05), vec(-0.86, 1.67, -42.2),
+    vec(-1.25, 1.64, -21.8), vec(-1.05, 1.67, -32.05), vec(-1.08, 1.64, -42.2),
+    vec(-0.86, 1.67, -52.2),
   ], false, 'catmullrom', 0.5);
   const targets = new CatmullRomCurve3([
     vec(-0.8, 1.72, 1.2), vec(0.62, 1.57, -7.15), vec(1.05, 1.51, -17.3),
-    vec(0.89, 1.58, -27.2), vec(0.93, 1.67, -37.5), vec(0.73, 1.61, -48.2),
+    vec(0.89, 1.58, -27.2), vec(0.93, 1.67, -37.5), vec(1.95, 1.68, -46.95),
+    vec(0.73, 1.61, -58.2),
   ], false, 'catmullrom', 0.5);
   const portraitTargets = new CatmullRomCurve3([
     vec(0.35, 1.4, 1.2), vec(2.78, 1.26, -5.94), vec(2.62, 1.02, -15.71),
-    vec(2.69, 1.2, -25.85), vec(2.45, 1.23, -36.21), vec(2.14, 1.14, -46.21),
+    vec(2.69, 1.2, -25.85), vec(2.45, 1.23, -36.21), vec(2.54, 1.22, -46.6),
+    vec(2.14, 1.14, -56.21),
   ], false, 'catmullrom', 0.5);
   const eye = new Vector3();
   const target = new Vector3();
@@ -196,20 +199,20 @@ export function createStudioCamera(canvas, chapters) {
   box(8.1, 0.4, 15, 0, -0.22, 9, floor);
   const gravel = surface('#423b30', { map: plasterMaps.map, normalMap: plasterMaps.normalMap, roughness: 1 }, 1.4);
   for (const x of [-6.05, 6.05]) box(4.1, 0.38, 15, x, -0.26, 9, gravel);
-  box(11, 0.32, 59, 0, -0.2, -26.5, floor);
-  box(10.9, 0.3, 59, 0, 4.6, -26.5, wood);
-  box(0.35, 4.6, 57, -5.4, 2.3, -25.7, plaster);
-  box(0.35, 4.6, 57, 5.4, 2.3, -25.7, palePlaster);
+  box(11, 0.32, 69, 0, -0.2, -31.5, floor);
+  box(10.9, 0.3, 69, 0, 4.6, -31.5, wood);
+  box(0.35, 4.6, 67, -5.4, 2.3, -30.7, plaster);
+  box(0.35, 4.6, 67, 5.4, 2.3, -30.7, palePlaster);
   box(2.6, 5.08, 1.4, -6.45, 2.54, 2.2, exterior);
   box(2.6, 5.08, 1.4, 6.45, 2.54, 2.2, exterior);
   box(15.5, 0.52, 2.6, 0, 4.82, 3.2, exterior);
   portal(3.1, true);
-  for (const z of [-7.8, -17.8, -27.8, -37.8]) portal(z);
+  for (const z of [-7.8, -17.8, -27.8, -37.8, -47.8]) portal(z);
   // Offset the exhibition walls so the next display comes into view as the
   // camera rounds the end of the wall, without narrowing the walking path.
   const globeEntryZ = -30.32;
   let globeEntry;
-  for (const z of [-10.32, -20.32, globeEntryZ, -40.32]) {
+  for (const z of [-10.32, -20.32, globeEntryZ, -40.32, -50.32]) {
     const wall = box(4.72, 4.43, 0.32, 3.01, 2.21, z, plaster);
     if (z === globeEntryZ) globeEntry = wall;
     box(0.075, 4.43, 0.36, 0.62, 2.21, z, wood);
@@ -217,25 +220,25 @@ export function createStudioCamera(canvas, chapters) {
   }
 
   const grout = surface('#49443e', { roughness: 0.98 });
-  for (let i = 0; i < 33; i++) {
+  for (let i = 0; i < 38; i++) {
     const z = 11 - i * 1.92;
     box(z > 3.1 ? 8.03 : 10.65, 0.003, 0.012, 0, -0.012, z, grout);
   }
-  for (const x of [-3.85, -1.92, 0, 1.92, 3.85]) box(0.012, 0.003, 62, x, -0.012, -20.8, grout);
+  for (const x of [-3.85, -1.92, 0, 1.92, 3.85]) box(0.012, 0.003, 72, x, -0.012, -25.8, grout);
   // A live floor reflection renders the scene a second time for each view.
   const reflection = compact ? null : polishedFloor();
   if (reflection) {
     reflection.rotation.x = -Math.PI / 2;
-    reflection.position.set(0, -0.016, -22.25);
+    reflection.position.set(0, -0.016, -27.25);
     scene.add(reflection);
   }
 
   for (const x of [-5.13, 5.13]) {
-    box(0.06, 0.12, 55.9, x, 0.06, -25.5, bronze);
-    box(0.19, 0.15, 54, x, 4.38, -25.4, wood);
-    box(0.03, 0.03, 53.6, x * 0.978, 4.28, -25.5, softStrip);
+    box(0.06, 0.12, 65.9, x, 0.06, -30.5, bronze);
+    box(0.19, 0.15, 64, x, 4.38, -30.4, wood);
+    box(0.03, 0.03, 63.6, x * 0.978, 4.28, -30.5, softStrip);
   }
-  for (const z of [0, -9.8, -19.8, -29.8, -39.8, -48.2]) {
+  for (const z of [0, -9.8, -19.8, -29.8, -39.8, -49.8, -58.2]) {
     box(0.045, 0.068, 6.15, 3.05, 4.39, z, bronze);
     light(0xffca96, 13, 10.8, 3.93, 3.56, z - 1.4);
     if (!compact) light(0xe4d7c3, 11, 8.5, -3.9, 2.72, z + 0.8);
@@ -245,11 +248,12 @@ export function createStudioCamera(canvas, chapters) {
   downlight(2.84, -13.3, 2.75, -16.2, 88);
   downlight(2.91, -23.6, 2.59, -25.9, 94);
   downlight(2.23, -32.8, 2.7, -35.65, 88);
-  downlight(2.21, -43.7, 3.3, -47, 73);
+  downlight(2.21, -43.7, 2.65, -46.8, 84);
+  downlight(2.21, -53.7, 3.3, -57, 73);
   light(0xffb980, 18, 9.5, 0.58, 3.02, 2.35);
   light(0xf6b77f, 15, 6.2, 4.1, 0.48, 5.15);
-  light(0x648fc9, 12, 8.8, 0.5, 2.05, -49.7);
-  for (const z of [-8.02, -18.02, -28.02, -38.02]) {
+  light(0x648fc9, 12, 8.8, 0.5, 2.05, -59.7);
+  for (const z of [-8.02, -18.02, -28.02, -38.02, -48.02]) {
     box(1.85, 3.35, 0.05, 3.57, 1.71, z, wood);
     for (let i = 0; i < 12; i++) box(0.042, 3.35, 0.07, 2.67 + i * 0.155, 1.71, z + 0.037, wood);
   }
@@ -257,7 +261,7 @@ export function createStudioCamera(canvas, chapters) {
   const plantPot = surface('#75533f', { ...plasterMaps, roughness: 0.95, normalScale: new Vector2(0.45, 0.45) });
   const soil = surface('#413630', { roughness: 1 });
   for (const [x, z, scale, seed] of [[3.89, 4.42, 1.16, 230], [-4.64, 5.83, 0.95, 53],
-    [-3.94, -1.32, 0.84, 102], [4.34, -43.14, 0.93, 312]]) {
+    [-3.94, -1.32, 0.84, 102], [4.34, -53.14, 0.93, 312]]) {
     addPlant(scene, x, z, scale, seed, { foliage, pot: plantPot, bark: wood, soil });
   }
 
@@ -331,38 +335,60 @@ export function createStudioCamera(canvas, chapters) {
   scene.add(meridian);
   light(0xffce9e, 10.5, 5.2, 0.99, 3.07, -33.8);
 
-  box(3.79, 0.15, 1.44, 2.54, 0.96, -46.21, wood);
-  for (const x of [0.95, 4.12]) box(0.13, 0.94, 0.99, x, 0.45, -46.21, bronze);
+  // A low display counter keeps the product proofs visible above the mobile copy.
+  box(4.22, 0.24, 1.06, 2.59, 0.87, -46.27, wood);
+  box(4.02, 0.75, 0.84, 2.59, 0.382, -46.32, palePlaster);
+  box(4.20, 0.045, 0.043, 2.59, 0.80, -45.725, bronze);
+  box(4.21, 0.062, 0.95, 2.59, 0.031, -46.27, bronze);
+
+  const shopPrints = [
+    { id: 'S1Pdl', width: 1.76, height: 1.24, x: 2.64, y: 2.24, z: -46.77, angle: -0.11 },
+    { id: 'Gu5wv', width: 0.91, height: 0.91, x: 1.09, y: 2.12, z: -46.62, angle: 0.12 },
+    { id: '1SxYC', width: 0.91, height: 0.91, x: 4.13, y: 2.12, z: -46.64, angle: -0.24 },
+  ];
+  for (const { id, width, height, x, y, z, angle } of shopPrints) {
+    const art = new MeshBasicMaterial({ map: texture('../shop/covers/' + id + '.webp', true) });
+    pictureFrame(width, height, x, y, z, art, angle);
+    box(0.11, y - height / 2 - 0.99, 0.13, x, (y - height / 2 + 0.99) / 2, z, bronze);
+  }
+
+  for (const [x, width, angle] of [[1.48, 0.53, 0.16], [2.16, 0.59, -0.09], [3.59, 0.48, -0.23]]) {
+    box(width, 0.04, 0.38, x, 1.01, -45.98, paper).rotation.y = angle;
+  }
+  light(0xffd4a9, 11, 5.3, 2.59, 2.97, -44.45);
+
+  box(3.79, 0.15, 1.44, 2.54, 0.96, -56.21, wood);
+  for (const x of [0.95, 4.12]) box(0.13, 0.94, 0.99, x, 0.45, -56.21, bronze);
   const lampFoot = new Mesh(new CylinderGeometry(0.22, 0.23, 0.075, 22), bronze);
-  lampFoot.position.set(3.5, 1.07, -46.47);
+  lampFoot.position.set(3.5, 1.07, -56.47);
   scene.add(lampFoot);
-  box(0.047, 0.61, 0.047, 3.5, 1.39, -46.47, bronze);
+  box(0.047, 0.61, 0.047, 3.5, 1.39, -56.47, bronze);
   const lampShade = new Mesh(new CylinderGeometry(0.12, 0.34, 0.27, 22), shade);
-  lampShade.position.set(3.5, 1.78, -46.47);
+  lampShade.position.set(3.5, 1.78, -56.47);
   scene.add(lampShade);
   const lampGlow = new Mesh(new CylinderGeometry(0.27, 0.28, 0.022, 22), strip);
-  lampGlow.position.set(3.5, 1.648, -46.47);
+  lampGlow.position.set(3.5, 1.648, -56.47);
   scene.add(lampGlow);
-  light(0xffbb7a, 12, 4.3, 3.5, 1.57, -46.45);
-  box(0.52, 0.038, 0.37, 2.75, 1.057, -45.94, paper).rotation.y = -0.13;
-  box(0.49, 0.013, 0.33, 2.71, 1.085, -45.90, shade).rotation.y = 0.09;
+  light(0xffbb7a, 12, 4.3, 3.5, 1.57, -56.45);
+  box(0.52, 0.038, 0.37, 2.75, 1.057, -55.94, paper).rotation.y = -0.13;
+  box(0.49, 0.013, 0.33, 2.71, 1.085, -55.90, shade).rotation.y = 0.09;
   for (let i = 0; i < 4; i++) {
     const y = 0.32 + i * 0.62;
-    box(2.94, 0.065, 0.41, -2.59, y, -49.93, wood);
+    box(2.94, 0.065, 0.41, -2.59, y, -59.93, wood);
     for (let j = 0; j < 9; j++) {
       const height = 0.18 + ((i * 7 + j * 13) % 17) * 0.012;
-      const book = box(0.07 + (j % 3) * 0.021, height, 0.23, -3.7 + j * 0.14, y + 0.035 + height / 2, -49.91, j % 3 ? shade : paper);
+      const book = box(0.07 + (j % 3) * 0.021, height, 0.23, -3.7 + j * 0.14, y + 0.035 + height / 2, -59.91, j % 3 ? shade : paper);
       book.rotation.z = j === 7 ? 0.13 : 0;
     }
   }
-  box(0.93, 0.12, 0.99, 2.22, 0.53, -44.98, shade);
-  box(0.92, 0.61, 0.16, 2.22, 0.78, -44.53, shade);
-  for (const x of [1.83, 2.61]) for (const z of [-45.40, -44.58]) box(0.065, 0.53, 0.065, x, 0.265, z, bronze);
+  box(0.93, 0.12, 0.99, 2.22, 0.53, -54.98, shade);
+  box(0.92, 0.61, 0.16, 2.22, 0.78, -54.53, shade);
+  for (const x of [1.83, 2.61]) for (const z of [-55.40, -54.58]) box(0.065, 0.53, 0.065, x, 0.265, z, bronze);
 
   const skyline = new MeshBasicMaterial({ color: 0x33485f, fog: false });
-  panel(8.15, 3.79, 0.5, 2.05, -50.57, skyline);
-  for (const x of [-3.62, -0.9, 1.82, 4.54]) box(0.1, 4.02, 0.16, x, 1.99, -50.38, bronze);
-  for (const y of [0.18, 3.96]) box(8.32, 0.13, 0.2, 0.47, y, -50.38, bronze);
+  panel(8.15, 3.79, 0.5, 2.05, -60.57, skyline);
+  for (const x of [-3.62, -0.9, 1.82, 4.54]) box(0.1, 4.02, 0.16, x, 1.99, -60.38, bronze);
+  for (const y of [0.18, 3.96]) box(8.32, 0.13, 0.2, 0.47, y, -60.38, bronze);
   loader.load(asset('scene-4.webp'), (map) => {
     if (disposed) { map.dispose(); return; }
     // Sample the exterior visible through the concept image's right window.
@@ -576,7 +602,7 @@ function polishedFloor() {
         #include <colorspace_fragment>
       }`,
   };
-  const floor = new Reflector(new PlaneGeometry(10.67, 65), {
+  const floor = new Reflector(new PlaneGeometry(10.67, 75), {
     textureWidth: 256, textureHeight: 256, multisample: 0, clipBias: 0.002, shader,
   });
   floor.material.transparent = true;

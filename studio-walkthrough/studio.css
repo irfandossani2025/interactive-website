@@ -93,6 +93,7 @@ main { position: relative; }
 .travel { --scene: url("assets/scene-1.webp"); }
 .power { --scene: url("assets/scene-2.webp"); }
 .clean { --scene: url("assets/scene-3.webp"); }
+.swipewire { --scene: url("assets/scene-swipewire.webp"); }
 .contact { --scene: url("assets/scene-4.webp"); }
 .has-camera .chapter { background: transparent; }
 .chapter-inner { max-width: 45rem; }
@@ -285,5 +286,6 @@ dialog.globe-dialog[open] { display: grid; gap: .45rem; }
 
 @media (max-width: 700px) {
   .career { --scene: url("assets/scene-career-portrait.webp"); }
+  .swipewire { --scene: url("assets/scene-swipewire-portrait.webp"); }
   .career .career-hint { margin-top: .25rem; }
 }
