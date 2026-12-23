@@ -8,6 +8,7 @@ let activeCamera;
 let cameraRequest = 0;
 let opener;
 let caseScrollPosition = 0;
+let maxScroll = 0;
 let globePress;
 const tapTolerance = 9;
 
@@ -63,6 +64,7 @@ document.addEventListener('click', (event) => {
   title.id = 'active-case-title';
   dialog.setAttribute('aria-labelledby', title.id);
   dialog.showModal();
+  activeCamera?.setPaused(true);
   const frame = dialog.querySelector('iframe');
   if (frame) frame.src = frame.dataset.src;
 });
@@ -91,16 +93,23 @@ dialog.addEventListener('close', () => {
   dialog.querySelector('iframe')?.remove();
   opener?.focus({ preventScroll: true });
   window.scrollTo({ top: caseScrollPosition, behavior: 'instant' });
+  activeCamera?.setPaused(false);
 });
 
 function updateProgress() {
-  const maxScroll = root.scrollHeight - root.clientHeight;
   progressBar.style.setProperty('--progress', maxScroll > 0 ? scrollY / maxScroll : 0);
 }
 
+function updateProgressRange() {
+  maxScroll = root.scrollHeight - root.clientHeight;
+  updateProgress();
+}
+
 addEventListener('scroll', updateProgress, { passive: true });
-addEventListener('resize', updateProgress);
-updateProgress();
+addEventListener('resize', updateProgressRange);
+const progressLayout = new ResizeObserver(updateProgressRange);
+progressLayout.observe(document.querySelector('#walkthrough'));
+updateProgressRange();
 
 async function configureCamera() {
   const request = ++cameraRequest;
@@ -113,6 +122,7 @@ async function configureCamera() {
     const { createStudioCamera } = await import('./studio-camera.js');
     if (request !== cameraRequest) return;
     activeCamera = createStudioCamera(document.querySelector('#studio'), document.querySelectorAll('.chapter'));
+    if (dialog.open) activeCamera.setPaused(true);
   } catch (error) {
     // The HTML walkthrough and case studies remain available without WebGL.
     console.info('The studio is using the still-scene view.', error.message);

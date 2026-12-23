@@ -12,13 +12,15 @@ const asset = (name) => new URL('./assets/' + name, import.meta.url).href;
 const vec = (x, y, z) => new Vector3(x, y, z);
 
 export function createStudioCamera(canvas, chapters) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const compact = matchMedia('(pointer: coarse)').matches || window.innerWidth <= 700;
+  const renderer = new WebGLRenderer({ canvas, antialias: !compact, alpha: false, powerPreference: 'high-performance' });
   const scene = new Scene();
   const camera = new PerspectiveCamera(53, 1, 0.08, 90);
   const loader = new TextureLoader();
   const geometry = new BoxGeometry();
   const boxGeometries = new Map();
   const spotlights = [];
+  const staticBoxes = [];
   const globeRay = new Raycaster();
   const globePointer = new Vector2();
   const positions = new CatmullRomCurve3([
@@ -40,13 +42,18 @@ export function createStudioCamera(canvas, chapters) {
   let scheduled = 0;
   let disposed = false;
   let portrait = false;
+  let paused = false;
+  let contextAvailable = true;
+  let viewWidth = 0;
+  let viewHeight = 0;
+  let renderScale = 0;
 
   scene.background = new Color(0x161d2b);
   scene.fog = new FogExp2(0x17191d, 0.018);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.16;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !compact;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
@@ -57,7 +64,7 @@ export function createStudioCamera(canvas, chapters) {
     });
     if (color) map.colorSpace = SRGBColorSpace;
     if (repeat) map.wrapS = map.wrapT = RepeatWrapping;
-    map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    map.anisotropy = Math.min(compact ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
     return map;
   }
 
@@ -71,7 +78,7 @@ export function createStudioCamera(canvas, chapters) {
   const floor = surface('#716761', {
     map: texture('materials/floor-diff.webp', true, true),
     normalMap: texture('materials/floor-nor_gl.webp', false, true),
-    roughnessMap: texture('materials/floor-rough.webp', false, true),
+    roughnessMap: compact ? null : texture('materials/floor-rough.webp', false, true),
     roughness: 0.68, normalScale: new Vector2(0.34, 0.34),
   }, 2.4);
   const bronze = surface('#514236', { roughness: 0.34, metalness: 0.52 });
@@ -103,6 +110,7 @@ export function createStudioCamera(canvas, chapters) {
       mesh.receiveShadow = true;
     }
     parent.add(mesh);
+    if (parent === scene && !material.transparent) staticBoxes.push(mesh);
     return mesh;
   }
 
@@ -123,14 +131,14 @@ export function createStudioCamera(canvas, chapters) {
     const lamp = new SpotLight(0xffbf84, power, 11, 0.71, 0.76, 2);
     lamp.position.set(x, 4.35, z);
     lamp.target.position.set(aimX, 0.1, aimZ);
-    lamp.castShadow = true;
+    lamp.castShadow = !compact;
     lamp.shadow.mapSize.set(512, 512);
     lamp.shadow.camera.near = 0.35;
     lamp.shadow.normalBias = 0.032;
     lamp.shadow.bias = -0.00016;
     lamp.shadow.radius = 2.5;
     scene.add(lamp, lamp.target);
-    spotlights.push(lamp);
+    if (!compact) spotlights.push(lamp);
     const fixture = new Mesh(new CylinderGeometry(0.11, 0.12, 0.11, 18), black);
     fixture.position.set(x, 4.39, z);
     scene.add(fixture);
@@ -178,7 +186,7 @@ export function createStudioCamera(canvas, chapters) {
     panel(w, h, 0, 0, 0.095, artMaterial, mount);
   }
 
-  const ambient = new HemisphereLight(0xe6ebf8, 0x897362, 1.17);
+  const ambient = new HemisphereLight(0xe6ebf8, 0x897362, compact ? 1.44 : 1.17);
   const moonlight = new DirectionalLight(0x8fa8d7, 0.63);
   moonlight.position.set(0.8, 4, 13);
   scene.add(ambient, moonlight);
@@ -214,10 +222,13 @@ export function createStudioCamera(canvas, chapters) {
     box(z > 3.1 ? 8.03 : 10.65, 0.003, 0.012, 0, -0.012, z, grout);
   }
   for (const x of [-3.85, -1.92, 0, 1.92, 3.85]) box(0.012, 0.003, 62, x, -0.012, -20.8, grout);
-  const reflection = polishedFloor();
-  reflection.rotation.x = -Math.PI / 2;
-  reflection.position.set(0, -0.016, -22.25);
-  scene.add(reflection);
+  // A live floor reflection renders the scene a second time for each view.
+  const reflection = compact ? null : polishedFloor();
+  if (reflection) {
+    reflection.rotation.x = -Math.PI / 2;
+    reflection.position.set(0, -0.016, -22.25);
+    scene.add(reflection);
+  }
 
   for (const x of [-5.13, 5.13]) {
     box(0.06, 0.12, 55.9, x, 0.06, -25.5, bronze);
@@ -227,7 +238,7 @@ export function createStudioCamera(canvas, chapters) {
   for (const z of [0, -9.8, -19.8, -29.8, -39.8, -48.2]) {
     box(0.045, 0.068, 6.15, 3.05, 4.39, z, bronze);
     light(0xffca96, 13, 10.8, 3.93, 3.56, z - 1.4);
-    light(0xe4d7c3, 11, 8.5, -3.9, 2.72, z + 0.8);
+    if (!compact) light(0xe4d7c3, 11, 8.5, -3.9, 2.72, z + 0.8);
   }
   downlight(1.4, 1.53, 3.6, 1.5, 84);
   downlight(2.93, -3.78, 2.86, -6.6, 100);
@@ -364,9 +375,12 @@ export function createStudioCamera(canvas, chapters) {
     schedule();
   });
 
+  batchBoxes(scene, staticBoxes, globeEntry);
+  staticBoxes.length = 0;
+
   function draw() {
     scheduled = 0;
-    if (disposed) return;
+    if (disposed || paused || !contextAvailable || document.hidden) return;
 
     const y = window.scrollY;
     let index = 0;
@@ -383,19 +397,27 @@ export function createStudioCamera(canvas, chapters) {
   }
 
   function schedule() {
-    if (!disposed && !scheduled) scheduled = requestAnimationFrame(draw);
+    if (!disposed && !paused && contextAvailable && !document.hidden && !scheduled) {
+      scheduled = requestAnimationFrame(draw);
+    }
   }
 
   function resize() {
     stops.splice(0, stops.length, ...Array.from(chapters, (chapter) => chapter.offsetTop));
     const width = document.documentElement.clientWidth;
     const height = window.innerHeight;
-    portrait = width < height * 0.95;
-    camera.fov = portrait ? 63 : 53;
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, portrait ? 1.55 : 1.75));
-    renderer.setSize(width, height, false);
+    const pixelBudget = compact ? 380_000 : 1_500_000;
+    const scale = Math.min(window.devicePixelRatio || 1, compact ? 1.1 : 1.5, Math.sqrt(pixelBudget / (width * height)));
+    if (width !== viewWidth || height !== viewHeight || scale !== renderScale) {
+      viewWidth = width;
+      viewHeight = height;
+      renderScale = scale;
+      portrait = width < height * 0.95;
+      camera.fov = portrait ? 63 : 53;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setDrawingBufferSize(width, height, scale);
+    }
     schedule();
   }
 
@@ -405,11 +427,14 @@ export function createStudioCamera(canvas, chapters) {
 
   function contextLost(event) {
     event.preventDefault();
+    contextAvailable = false;
     fallback();
   }
 
   function restored() {
     if (!disposed) {
+      contextAvailable = true;
+      viewWidth = 0;
       renderer.shadowMap.needsUpdate = true;
       resize();
       classList.add('has-camera');
@@ -420,6 +445,7 @@ export function createStudioCamera(canvas, chapters) {
   canvas.addEventListener('webglcontextrestored', restored);
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', schedule);
   const layout = new ResizeObserver(resize);
   layout.observe(chapters[0].parentElement);
   resize();
@@ -445,13 +471,24 @@ export function createStudioCamera(canvas, chapters) {
     return true;
   }
 
-  return { hitsCareerGlobe, dispose() {
+  function setPaused(value) {
+    paused = value;
+    if (paused) {
+      cancelAnimationFrame(scheduled);
+      scheduled = 0;
+    } else {
+      schedule();
+    }
+  }
+
+  return { hitsCareerGlobe, setPaused, dispose() {
     disposed = true;
     fallback();
     cancelAnimationFrame(scheduled);
     layout.disconnect();
     removeEventListener('scroll', schedule);
     removeEventListener('resize', resize);
+    document.removeEventListener('visibilitychange', schedule);
     canvas.removeEventListener('webglcontextlost', contextLost);
     canvas.removeEventListener('webglcontextrestored', restored);
     const resources = new Set([geometry]);
@@ -466,11 +503,37 @@ export function createStudioCamera(canvas, chapters) {
       if (object.material.roughnessMap) resources.add(object.material.roughnessMap);
       if (object.isInstancedMesh) object.dispose();
     });
-    reflection.dispose();
+    reflection?.dispose();
     for (const lamp of spotlights) lamp.shadow.dispose();
     for (const resource of resources) resource.dispose();
     renderer.dispose();
   } };
+}
+
+function batchBoxes(scene, boxes, hitTestWall) {
+  const groups = new Map();
+  for (const mesh of boxes) {
+    if (mesh === hitTestWall) continue;
+    // Keep exhibits in separate batches so the renderer can still cull rooms.
+    const room = Math.floor((mesh.position.z + 7.8) / 10);
+    const key = [room, mesh.geometry.id, mesh.material.id, mesh.castShadow, mesh.receiveShadow].join(':');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(mesh);
+  }
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const first = group[0];
+    const batch = new InstancedMesh(first.geometry, first.material, group.length);
+    batch.castShadow = first.castShadow;
+    batch.receiveShadow = first.receiveShadow;
+    group.forEach((mesh, index) => {
+      mesh.updateMatrix();
+      batch.setMatrixAt(index, mesh.matrix);
+      scene.remove(mesh);
+    });
+    batch.computeBoundingSphere();
+    scene.add(batch);
+  }
 }
 
 function surface(color, options, tileSize) {
@@ -514,7 +577,7 @@ function polishedFloor() {
       }`,
   };
   const floor = new Reflector(new PlaneGeometry(10.67, 65), {
-    textureWidth: 384, textureHeight: 384, multisample: 0, clipBias: 0.002, shader,
+    textureWidth: 256, textureHeight: 256, multisample: 0, clipBias: 0.002, shader,
   });
   floor.material.transparent = true;
   floor.material.depthWrite = false;
