@@ -190,7 +190,7 @@ body:has(dialog[open]) { overflow: hidden; }
   .chapter .summary { max-width: 36ch; margin-top: .7rem; line-height: 1.55; }
   .chapter-inner > .button, .chapter .actions { margin-top: .9rem; }
   .chapter .actions { gap: .4rem .9rem; }
-  .chapter .actions > a:not(.button) { display: inline-flex; align-items: center; min-height: 32px; }
+  .chapter .actions > a:not(.button) { display: inline-flex; align-items: center; gap: .3em; min-height: 32px; }
   .chapter .next {
     position: static;
     display: inline-flex;
