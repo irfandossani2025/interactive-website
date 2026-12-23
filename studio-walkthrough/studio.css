@@ -1,6 +1,15 @@
 @font-face {
-  font-family: "Instrument Serif";
-  src: url("assets/instrument-serif.woff2") format("woff2");
+  font-family: "Bricolage Grotesque";
+  src: url("assets/bricolage-grotesque.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("assets/dm-sans.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
   font-display: swap;
 }
 :root {
@@ -9,8 +18,9 @@
   --gold: #f1c49c;
   --dark: #141513;
   --gutter: clamp(1.35rem, 5.5vw, 6.5rem);
-  --display: "Instrument Serif", Georgia, serif;
-  font: 100%/1.5 system-ui, sans-serif;
+  --body: "DM Sans", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", var(--body);
+  font: 100%/1.55 var(--body);
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -58,7 +68,7 @@ a:focus-visible { outline: 2px solid #edb988; outline-offset: 6px; }
   height: auto;
 }
 .topbar nav, .actions { display: flex; gap: clamp(1.15rem, 3vw, 2.6rem); align-items: center; }
-.topbar nav a, .actions > a:not(.button) { font-size: .85rem; text-decoration: none; }
+.topbar nav a, .actions > a:not(.button) { font-size: .875rem; font-weight: 600; text-decoration: none; }
 .topbar nav a:hover, .actions > a:not(.button):hover { text-decoration: underline; }
 .progress {
   position: absolute;
@@ -87,19 +97,19 @@ main { position: relative; }
 .has-camera .chapter { background: transparent; }
 .chapter-inner { max-width: 45rem; }
 .eyebrow {
-  font: 600 .69rem/1.5 ui-monospace, monospace;
-  letter-spacing: .19em;
+  font: 650 .75rem/1.4 var(--body);
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--gold);
   margin: 0 0 1rem;
 }
 .chapter h1, .chapter h2 {
-  font: 400 clamp(4rem, 8.7vw, 9rem)/.84 var(--display);
-  letter-spacing: -.024em;
+  font: 600 clamp(2.8rem, 6.3vw, 6.2rem)/1 var(--display);
+  letter-spacing: -.055em;
   margin: 0;
   text-wrap: balance;
 }
-.summary { font-size: clamp(.94rem, 1.4vw, 1.15rem); max-width: 26rem; color: #f0e4d2; margin: 1.55rem 0 0; }
+.summary { max-width: 38ch; margin: 1.25rem 0 0; color: #f0e4d2; font-size: clamp(1rem, 1.35vw, 1.125rem); line-height: 1.6; }
 .button {
   display: inline-flex;
   gap: .65rem;
@@ -109,8 +119,8 @@ main { position: relative; }
   border: 1px solid var(--paper);
   background: var(--paper);
   color: #232019;
-  font-size: .83rem;
-  font-weight: 600;
+  font-size: .875rem;
+  font-weight: 650;
   border-radius: .2rem;
   text-decoration: none;
 }
@@ -124,7 +134,8 @@ main { position: relative; }
   padding: 1rem 0 .3rem;
   min-width: min(14rem, 80vw);
   border-top: 1px solid #ffe9cd53;
-  font-size: .78rem;
+  font-size: .85rem;
+  font-weight: 550;
   text-decoration: none;
 }
 .next:hover { color: var(--gold); }
@@ -144,8 +155,8 @@ main { position: relative; }
 .case-panel:target { display: block; position: fixed; z-index: 4; inset: 8svh 0 auto; margin: 0 auto; box-shadow: 0 0 0 100vmax #090a0bc7; }
 dialog::backdrop { background: #0a0b0cd8; }
 :is(.case-panel,dialog) .eyebrow { color: #635440; margin: 0 0 .7rem; }
-:is(.case-panel,dialog) h2 { font: 400 clamp(3rem, 8vw, 5rem)/.9 var(--display); margin: 0 0 1.25rem; max-width: 90%; }
-:is(.case-panel,dialog) h3 { margin: 1rem 0 .25rem; font-size: .8rem; }
+:is(.case-panel,dialog) h2 { font: 620 clamp(1.85rem, 5.4vw, 3.6rem)/1.05 var(--display); letter-spacing: -.045em; margin: 0 0 1.25rem; text-wrap: balance; }
+:is(.case-panel,dialog) h3 { margin: 1.15rem 0 .3rem; font-size: .95rem; font-weight: 700; }
 :is(.case-panel,dialog) p { margin: 0 0 1.1rem; }
 :is(.case-panel,dialog) .button { background: #262923; color: var(--paper); border-color: #262923; }
 :is(.case-panel,dialog) .button:hover { background: #4b4235; }
@@ -170,7 +181,7 @@ body:has(dialog[open]) { overflow: hidden; }
     padding: 5.3rem var(--gutter) 6.5rem;
     background-image: linear-gradient(0deg, #101312f5, #101312b8 40%, #100f1018 80%), var(--scene);
   }
-  .chapter h1, .chapter h2 { font-size: clamp(3.8rem, 15vw, 6rem); }
+  .chapter h1, .chapter h2 { font-size: clamp(2.15rem, 10.8vw, 4.6rem); }
   .summary { margin-top: 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -181,10 +192,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .topbar { padding-inline: 1rem; }
   .topbar nav { gap: .85rem; }
   .topbar nav a { font-size: .8rem; }
-}
-
-@media (max-width: 350px) {
-  .chapter h1, .chapter h2 { font-size: 15vw; }
 }
 
 .career { --scene: url("assets/scene-career.webp"); }
@@ -217,7 +224,7 @@ dialog.globe-dialog[open] { display: grid; gap: .45rem; }
   gap: .5rem;
   align-items: center;
 }
-.globe-dialog .globe-dialog-bar h2 { margin: 0; font: 400 clamp(1.6rem, 4.5vw, 2.5rem)/1 var(--display); }
+.globe-dialog .globe-dialog-bar h2 { margin: 0; font: 620 clamp(1.35rem, 4.3vw, 2.2rem)/1.1 var(--display); letter-spacing: -.035em; }
 .globe-dialog .close {
   min-height: 44px;
   margin: 0;
