@@ -190,6 +190,10 @@ body:has(dialog[open]) { overflow: hidden; }
   .topbar nav a { font-size: .8rem; }
 }
 
+@media (max-width: 350px) {
+  .chapter h1, .chapter h2 { font-size: 15vw; }
+}
+
 .career { --scene: url("assets/scene-career.webp"); }
 .has-camera .career.is-globe-pointed { cursor: pointer; }
 .career-hint {
