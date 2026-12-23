@@ -4,6 +4,7 @@
   --cv-muted: #d0c3ac;
   --cv-accent: #edbf91;
   --cv-line: #f1d8b437;
+  --cv-anchor-gap: 7rem;
   background: var(--cv-ink);
   color: var(--cv-text);
 }
@@ -59,7 +60,7 @@
 }
 .cv-jumps a { display: inline-flex; align-items: center; min-height: 44px; font-size: .82rem; font-weight: 600; text-decoration: none; }
 .cv-jumps a:hover, .cv-footer a:hover { color: var(--cv-accent); text-decoration: underline; }
-.cv-content [id] { scroll-margin-top: 7rem; }
+.cv-content [id] { scroll-margin-top: var(--cv-anchor-gap); }
 
 .cv-layout, .cv-footer { width: min(100% - 2 * var(--gutter), 78rem); margin-inline: auto; }
 .cv-experience { padding-block: clamp(2.7rem, 6vw, 6rem); }
@@ -130,20 +131,50 @@
 }
 
 @media (max-width: 760px) {
-  .cv-intro { grid-template-columns: 1fr; }
+  .cv-page {
+    --gutter: clamp(1.1rem, 5vw, 2rem);
+    --cv-anchor-gap: 4rem;
+  }
+  .cv-page .topbar { padding-inline: var(--gutter); }
+  .cv-intro { grid-template-columns: 1fr; gap: 1.35rem; padding-block: 1.65rem 1.5rem; }
+  .cv-intro .eyebrow { margin-bottom: .65rem; }
   .cv-intro h1 { font-size: clamp(2.25rem, 10.2vw, 4.6rem); }
-  .cv-jumps { gap: 0 .65rem; padding-inline: .75rem; }
-  .cv-exhibit { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+  .cv-role { margin-top: .7rem; }
+  .cv-summary { margin-top: .7rem; }
+  .cv-contact { gap: .5rem; margin-top: 1rem; }
+  .cv-contact a { padding-inline: .7rem; }
+  .cv-jumps { gap: 0 .55rem; padding-inline: .65rem; }
+  .cv-experience { padding-block: 1.65rem 2rem; }
+  .cv-experience-heading p { margin: .45rem 0 1rem; }
+  .cv-exhibit { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .cv-rail {
     grid-auto-flow: column;
-    grid-auto-columns: min(12rem, 58%);
+    grid-auto-columns: min(12rem, calc((100% - .45rem) / 2));
     justify-content: start;
+    gap: .45rem;
     overflow-x: auto;
-    padding-bottom: .4rem;
+    padding-bottom: .5rem;
     scrollbar-color: #9b7754 #28261e;
   }
-  .cv-rail a { border: 1px solid var(--cv-line); }
+  .cv-rail a {
+    align-content: center;
+    min-height: 3.85rem;
+    padding: .5rem .65rem;
+    border: 1px solid var(--cv-line);
+    border-radius: .25rem;
+    line-height: 1.32;
+  }
+  .cv-stage { border-radius: .35rem; }
+  .cv-controls { border-radius: .3rem .3rem 0 0; }
+  .cv-timeline article { padding: 1rem; }
+  .cv-date { margin-bottom: .5rem; }
+  .cv-employer { margin: .6rem 0 .85rem; }
   .cv-sidebar { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .cv-page { --cv-anchor-gap: 6.75rem; }
+  .cv-jumps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cv-jumps a { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
   html:has(.cv-page) { scroll-behavior: auto; }
@@ -274,8 +305,14 @@
 .cv-city-details section ul { margin: 0; padding-left: 1.1rem; }
 .cv-city-details section li + li { margin-top: .38rem; }
 
+@media (max-width: 760px) {
+  .cv-content .cv-atlas { padding: .9rem; }
+  .cv-atlas-heading p { margin: .25rem 0 .2rem; }
+  .globe-credit { margin: .45rem auto .55rem; }
+  .globe-cities { gap: .45rem; margin-top: .45rem; }
+}
 @media (max-width: 440px) {
-  .globe-view { aspect-ratio: 1.05; }
+  .globe-view { aspect-ratio: 1.2; }
 }
 
 .cv-embedded { scroll-behavior: auto; }
